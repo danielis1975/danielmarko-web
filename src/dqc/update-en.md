@@ -1,30 +1,32 @@
 ## Part I — Where we were and what has changed
 
-In August 2026 [The candidate ladder](/dqc/ladder) stopped at gravity with a cautious sentence: clocks near matter tick differently in the automaton, but **attraction had not been measured**, and it lacked an "engine". At that point geometry meant a single number in each cell: the clock rate.
+In August 2026 our ["Candidate Ladder"](/dqc/ladder) for DQC (Discrete Quantum Spacetime) stopped at gravity with a cautious sentence: clocks near matter tick differently in the automaton, but **real attraction had not been measured**, and it lacked a mathematical "engine". At that point DQC geometry meant just a single number in each cell: the clock rate.
 
-Three months later the picture is different. The machine has a new build, and that build went through fifteen pre-registered sealed tests. Fourteen passed. One ended as unreadable, and we repeated it with a better instrument. The most important one finished on 14 November 2026: a lump of matter orbits a heavy source in the automaton along an ellipse, and that ellipse **slowly turns at the same rate at which Mercury's orbit turns around the Sun** (agreement with the theory to within 1 to 2%). This is the very effect with which Einstein convinced the world in 1915 that his theory of gravity was right.
+Three months later the picture is different. After my sleepless nights and hundreds of hours, the machine has a new build, and that build went through fifteen pre-registered sealed tests. Fourteen passed. One ended as unreadable, and we repeated it with a better instrument. We are writing this update now because the most important one finished just last night, on 14 November 2026: a lump of matter orbits a heavy source in our automaton (the DQC software model) along an ellipse, and that ellipse **slowly turns at the same rate at which Mercury's orbit turns around the Sun** (agreement with the theory to within 1 to 2%). This is the very effect with which Einstein convinced the world in 1915 that his theory of gravity was right.
 
-This page explains what exactly was achieved, what was not, and why the whole programme is heading for a question to which physics has no answer today: how gravity behaves in a world of quanta.
+On this page I will try to explain what exactly was achieved, what was not, and why the whole programme is heading for a question to which physics has no answer today: how gravity behaves in a world of quanta.
+
+One thing I will say openly right at the start. Behind the whole programme lies my personal bet that the universe works like a software program. I have carried this intuition for more than two decades; the first version of my text “The Universe Does Not Play Dice – It Plays a Computer Game” was written back in 2008. After that the idea lay in a drawer for many years: one person could not have built such a machine in his evenings. It waited for the age of artificial intelligence, which has only now lent it hands. Without that old intuition this work would not exist. It is a bet, not a result: what is really measured and what is not, I keep apart in the text below.
 
 <aside class="concept">
 <span class="concept-tag">Reminder</span>
 <h4>What DQC is</h4>
-<p>A grid of cells, each holding whole numbers, and one rule that recomputes them at every "tick" from their neighbours. Everything is exact to the last bit, and the whole world of the automaton can be run backwards to the very beginning. The project tests how much real physics can be got out of such a machine. It does not claim that the universe <em>is</em> such a machine.</p>
+<p>A grid of cells, each holding whole numbers, and one rule that recomputes them at every "tick" from their neighbours. Everything is exact to the last bit, and the whole world of the automaton can be run backwards to the very beginning. The project tests how much real physics can be got out of such a machine. It is not proven, but my personal bet is that the universe <em>really is</em> such a machine.</p>
 </aside>
 
 ### The new build: ten numbers and one ledger
 
-Picture one cell of the grid as a small cube of space. In the new build it holds **ten numbers** that together describe the local geometry:
+Picture one cell of the spacetime grid as a small imaginary cube in a vast 3D chessboard, a mathematical matrix (fittingly, "the Matrix"). In the new model it holds **10 stored numbers** that together describe the local state of the geometry:
 
 - **one number** says how fast clocks run in that cell,
-- **three numbers** say whether and where space is "dragged" (like a current in a river),
+- **three numbers** say whether and where space "drags" or "pushes" the flow of numbers (like a current in a river),
 - **six numbers** say how the cell is stretched: in which direction a metre is longer and in which it is shorter.
 
 Ten is no accident. Einstein's theory has exactly that many independent numbers at every point; physicists call them the metric.
 
-Beside them sits **the ledger**: four numbers that record how much energy and momentum the cell holds right now. The ledger is kept exactly. Energy cannot be lost from a cell or appear in it; it can only flow into a neighbouring cell, and whatever one cell loses, another gains, to the bit.
+Above them watches a relentless and exact **ledger**: four numbers that record how much energy and momentum the cell holds right now. The ledger is kept exactly, in whole numbers as indivisible tokens of information: no decimal values, remainders from division or inaccuracies. Energy, in its basic units, the tokens, cannot be lost from a cell or appear in it; it can only flow into a neighbouring cell, and whatever one cell loses, another gains, exactly, to the bit.
 
-The whole mechanism of gravity is then a loop of two sentences:
+The whole mechanism of gravity is then a loop of two linked principles:
 
 1. **What is written in the ledger bends the registers of geometry.** Where there is a lot of energy, clocks slow down and space stretches. The change spreads into the surroundings as a wave, at a finite speed.
 2. **Matter reads the registers.** From them it knows how fast its clocks run and how long a metre is, and it moves accordingly.
@@ -70,12 +72,12 @@ The whole mechanism of gravity is then a loop of two sentences:
 <aside class="concept">
 <span class="concept-tag">Concept</span>
 <h4>Sealed test</h4>
-<p>Every test is written down first: what will be measured, what number should come out and within what band. Alongside that, the <em>wrong</em> variants of the rules are named in advance, the ones that must fail on that same test; otherwise the test would prove nothing. The text and the program are saved in a version-control system, and only then is the run launched, on settings nobody has seen until then. The result can no longer be adjusted. All numbers on this page come from such runs unless stated otherwise.</p>
+<p>Every test is written down first: what will be measured, what number should come out and within what band. Alongside that, the <em>wrong</em> variants of the rules are named in advance, the ones that must fail on that same test; otherwise the test would prove nothing. The text and the program are saved in a version-control system, and only then is the run launched, on settings nobody has seen until then. The result can no longer be adjusted. All numbers on this page come from such honest runs unless stated otherwise.</p>
 </aside>
 
 ## Part II — The scoreboard
 
-The build can be pictured as a house with four floors. The higher you go, the more things must work at once: on the first floor only the field runs, on the fourth two bodies attract each other through a field that they create themselves.
+The software model of spacetime can be pictured as a house with four floors. The higher you go, the greater the difficulty and the more things must work at once: on the first floor the field is only formed, on the fourth two bodies attract each other through a field that they create themselves.
 
 <figure>
 <svg viewBox="0 0 660 250" role="img" aria-label="The four floors of the build and the status of each: the field alone and matter in a finished field are sealed almost completely, the closed loop halfway, two live bodies only at the beginning.">
@@ -104,7 +106,7 @@ The build can be pictured as a house with four floors. The higher you go, the mo
 
 <ul class="score">
 <li><span class="val">0.998 / 0.996 / 1.008 of the formula</span><span><strong>Gravitational waves are radiated as in the textbook.</strong> An oscillating source in a cube of 160 × 160 × 160 cells radiates waves of geometry. How much energy they carry, how they weaken with distance, which directions they go in and how that depends on the speed of oscillation all agree with the formula used to compute gravitational waves from orbiting stars.</span></li>
-<li><span class="val">double the wave energy, to 1%</span><span><strong>The energy of the waves themselves also slows clocks.</strong> In Einstein's theory not only matter "weighs", but the energy of the field as well. In the automaton this can be measured: a wave of geometry with no matter at all slows clocks exactly as it should. An older version of the accounting, in which part of the wave energy was missing, failed that same test.</span></li>
+<li><span class="val">double the wave energy, to 1%</span><span><strong>The waves' own energy also slows clocks.</strong> In Einstein's theory, in fact, not only matter "weighs", but the energy of the field as well. In our automaton this can be honestly measured: a wave of geometry with no matter at all slows clocks exactly as it should. An older version of the accounting, in which part of the wave energy was missing, kept failing that same test.</span></li>
 </ul>
 
 ### Floor 2: matter reads a finished field
@@ -112,10 +114,10 @@ The build can be pictured as a house with four floors. The higher you go, the mo
 Here the field is prescribed and stationary, and the test is whether matter and light read it correctly.
 
 <ul class="score">
-<li><span class="val">0.997 to 0.9998 of Einstein's value</span><span><strong>Light bends near matter twice as much as Newton expected.</strong> The bending of light at the Sun was the first confirmation of Einstein's theory in 1919; the difference from Newton comes precisely from the stretching of space. In the automaton both the bending and the delay of the ray come out at Einstein's value, independently of the colour of the light.</span></li>
+<li><span class="val">0.997 to 0.9998 of Einstein's value</span><span><strong>Light bends near matter twice as much as Newton expected.</strong> The bending of light at the Sun was the first confirmation of Einstein's theory in 1919; the difference from Newton comes precisely from the stretching of space. In the automaton both the bending and the delay of the ray come out according to Einstein's value, independently of the colour of the light.</span></li>
 <li><span class="val">difference in fall below 0.04%</span><span><strong>Different bodies fall alike.</strong> Two different lumps of matter released in the same field fall at the same speed. It is Galileo's experiment at the Leaning Tower, here done on whole numbers.</span></li>
-<li><span class="val">one geometry for everyone</span><span><strong>Clocks, rulers and waves all see the same space.</strong> Two different bodies and a wave measure the same geometry, up to fine corrections. This is not a given: in a badly designed model each kind of matter would "feel" a different space.</span></li>
-<li><span class="val">0.1 to 0.4% from theory</span><span><strong>The bending of light also holds in the fine correction.</strong> In a stronger field a second, subtler correction with an exactly known value is added to the bending of light. The automaton hit it in two independent tests. Other reasonable-looking variants of the rules missed by 6 to 14% and were eliminated by these tests.</span></li>
+<li><span class="val">one geometry for everyone</span><span><strong>Clocks, rulers and waves all see the same space.</strong> Two different bodies and a wave measure the same geometry, including fine second-order corrections. This is not a given: in a badly designed model each kind of matter would "feel" a different space.</span></li>
+<li><span class="val">0.1 to 0.4% from theory</span><span><strong>The bending of light also holds in the fine second-order correction.</strong> In a stronger field a second, subtler correction with an exactly known value is added to the bending of light. The automaton hit it in two independent tests. Other reasonable-looking variants of the rules missed by 6 to 14% and were eliminated by these tests.</span></li>
 <li><span class="val">up to 40% of the speed of light</span><span><strong>A moving body behaves according to special relativity.</strong> A lump of matter flying through the grid contracts and its energy grows exactly according to Einstein's formulas, although the grid beneath it stands still.</span></li>
 <li><span class="val">1.066 and 1.060 against 1.0495</span><span><strong>The ellipse of the orbit turns like the orbit of Mercury.</strong> The first finale of the programme. A lump of matter went around the heavy source three times, 47,462 ticks in all, and after each orbit its ellipse had turned a little. The rate of turning agrees with Einstein's theory to within 1 to 2%. The old rule for reading the field would have given three times as much and was eliminated by the test.</span></li>
 </ul>
@@ -140,7 +142,7 @@ Here the field is prescribed and stationary, and the test is whether matter and 
   <text x="470" y="200" class="acc">Automaton: it turns</text>
   <text x="470" y="218" class="acc">at Einstein's rate.</text>
 </svg>
-<figcaption>An orbit in the automaton (schematic, the rotation is exaggerated). For Mercury this turning amounts to 43 arcseconds per century; in the test the field is much stronger so that the effect can be measured within three orbits.</figcaption>
+<figcaption>An orbit in the automaton (schematic, the rotation is exaggerated). For Mercury this turning (technically, perihelion precession) amounts to 43 arcseconds per century; in the test the field is much stronger so that the effect can be measured within three orbits.</figcaption>
 </figure>
 
 ### Floors 3 and 4: the loop closes
@@ -167,24 +169,24 @@ The scoreboard has to be read together with this part. Without it, it would be a
 <aside class="concept">
 <span class="concept-tag">An honest note</span>
 <h4>So is it Einstein's gravity?</h4>
-<p>No. The correct claim is narrower: in the situations we tested (a weak to moderately strong field, light, clocks, fall, orbit, waves), the automaton gives the same numbers as Einstein's theory, within the bands stated for each test. Whether the agreement holds in a strong field and in full dynamics is open. In one number the model already differs from the theory today.</p>
+<p>Not yet. The correct claim is narrower: in the situations we tested (a weak to moderately strong field, light, clocks, fall, orbit, waves), the automaton gives the same numbers as Einstein's theory, within the bands stated for each test. Whether the agreement holds in a strong field and in full dynamics is open to further research and experiments. In one number the model already differs from the theory today.</p>
 </aside>
 
 ## Part IV — Where we are heading: quantum gravity
 
 ### The question physics cannot answer
 
-Physics has two great theories. Quantum mechanics describes atoms and particles. Einstein's theory describes gravity. Both are confirmed with enormous precision, and they cannot agree on one simple question.
+Physics has two great theories. Quantum mechanics describes atoms and particles, and Einstein's theory, not yet reconciled with it, describes gravity. Both are confirmed with enormous precision, and they cannot agree on one simple question.
 
-A quantum particle can be in a state called a superposition: its wave is in two places at once. But matter creates a gravitational field. **What field does a body create whose wave is "here and there"?** One field in the middle? Two half-strength ones? Or is the field itself in a superposition?
+A quantum particle can be in a state called a superposition: its wave is in two places at once. But matter creates a gravitational field. And here lies the core of the discrepancy: **What field does a body create whose wave is "here and at the same time somewhere else"?** One unified field in the middle? Two half-strength fields? Or is the field itself in a superposition, so that it has both shapes at once?
 
-Nobody knows. Several laboratories around the world are preparing tabletop experiments that should settle it: two tiny bodies, each in a superposition, are left to act on each other through gravity alone, and the aim is to see whether they become quantum entangled in the process. The quantity measured is the phase that builds up between them.
+Today's physics does not know this yet. Several laboratories around the world are already preparing tabletop experiments that should settle it: two tiny bodies, each in a superposition, are left to act on each other through gravity alone, and the aim is to see whether they become quantum entangled in the process. The quantity measured is the phase that builds up between them.
 
 ### What a machine on whole numbers can say about it
 
-DQC takes an unusual approach to this question, because there is no chance in it. The wave is a real field made of whole numbers and it really is spread over both places. The actual position of the particle, "the dot", is always in just one of them. What looks like chance in the laboratory is, in the automaton, only ignorance of the exact state of all the cells.
+DQC takes an unusual approach to this question, because there is no chance in it. As I wrote in my original article, in support of Albert Einstein's famous remark “God does not play dice”. The wave is a real field made of whole numbers and it really is spread over both places. The actual position of the particle, "the dot", is always in just one of them. What looks like chance in the laboratory is, in our automaton, an exactly determined outcome; it only looks random to someone who does not know the exact state of all the cells.
 
-This turns the question of quantum gravity from a philosophical one into one of construction: **what is written into the ledger, the wave or the dot?** The ledger bends the geometry, so the answer decides what field a body in a superposition creates. Each possibility can be built, run and measured. And since the machine can be run backwards, for each one it can be shown exactly where the information was at any moment.
+This turns the question of quantum gravity from a philosophical one into one of construction: **what is written into the ledger, the wave or the dot?** This very ledger bends the geometry, so the answer decides what field a body in a superposition creates. Each possibility can be built, run and measured. And since the machine can be run backwards, for each one it can be shown exactly where the information was at any moment.
 
 Both halves of this task already stand separately in the automaton:
 
@@ -269,7 +271,7 @@ These are candidates, not results. They are things that an ordinary computation 
 <div class="finale">
 <h3>What follows from this</h3>
 <p>In August the automaton had the quantum side and, of gravity, only clocks that tick more slowly near matter. In November it has a field with ten numbers per cell that radiates waves as in the textbook, bends light by Einstein's factor of two, lets different bodies fall alike and turns the ellipse of an orbit like the orbit of Mercury. <strong>All of this on whole numbers, without a single rounding and with the possibility of running every run backwards.</strong></p>
-<p>At the same time it lacks the most important thing: two bodies that would keep orbiting each other in their own field. And what held in August still holds. This is not a claim that the universe is an automaton. It is a growing list of things that such an automaton can do, and an exact list of those it cannot do yet.</p>
+<p>At the same time it lacks the most important thing: two bodies that would keep orbiting each other in their own field. And one thing must be said openly. That the universe is a software program is my personal bet, not a proven result. What is on the table so far is a growing list of things that such an automaton can do, and an exact list of those it cannot do yet.</p>
 <p>Quantum gravity is the goal on this road, not a result. The reason we are heading for it is simple: it is a question on which a machine without chance and with an exact ledger must give an unambiguous answer, and that answer will be possible to compare with measurement.</p>
 </div>
 

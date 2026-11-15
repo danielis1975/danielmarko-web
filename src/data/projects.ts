@@ -296,13 +296,13 @@ export const projects: Project[] = [
         href: "/dqc/update",
         sk: {
           eyebrow: "Správa o stave · november 2026",
-          title: "Od hodín k obežnej dráhe — a ďalej ku kvantovej gravitácii",
+          title: "Od spomalených hodín k obežnej dráhe Merkúra — a ďalej ku kvantovej gravitácii",
           text: "Za tri mesiace pribudlo v automate pole s desiatimi číslami na bunku, ktoré ohýba svetlo, spomaľuje hodiny a stáča obežnú dráhu ako dráhu Merkúra. Čo prešlo zapečatenými testami, čo zatiaľ nefunguje a prečo cesta vedie k otázke, aké pole vytvára teleso, ktoré je „tu aj tam“.",
           cta: "Prečítať správu",
         },
         en: {
           eyebrow: "Progress report · November 2026",
-          title: "From clocks to orbits — and on towards quantum gravity",
+          title: "From slowed clocks to Mercury's orbit — and on towards quantum gravity",
           text: "In three months the automaton gained a field with ten numbers per cell that bends light, slows clocks and turns an orbit the way Mercury's orbit turns. What passed sealed tests, what does not work yet, and why the road leads to the question of what field a body that is “here and there” creates.",
           cta: "Read the report",
         },

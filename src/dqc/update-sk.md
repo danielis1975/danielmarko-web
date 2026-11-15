@@ -1,30 +1,32 @@
 ## Časť I — Kde sme boli a čo sa zmenilo
 
-V auguste 2026 končil [Kandidátsky rebrík](/sk/dqc/ladder) pri gravitácii opatrnou vetou: hodiny pri hmote tikajú v automate inak, ale **príťažlivosť nameraná nebola** a chýba jej „motor“. Geometria vtedy znamenala jediné číslo v každej bunke: tempo miestnych hodín.
+V auguste 2026 končil náš [„Kandidátsky zoznam“](/sk/dqc/ladder) DQC (Diskrétny kvantový časopriestor) pri gravitácii opatrnou vetou: hodiny pri hmote tikajú v automate inak, ale skutočná **príťažlivosť nameraná nebola** a chýba jej matematický „motor“. Geometria DQC vtedy znamenala len jediné číslo v každej bunke: tempo miestnych hodín.
 
-O tri mesiace neskôr je obraz iný. Stroj dostal novú stavbu a tá absolvovala pätnásť vopred zapečatených testov: štrnásť prešlo, jeden skončil ako nečitateľný a zopakovali sme ho lepším prístrojom. Najdôležitejší z nich dobehol 14. novembra 2026: balík hmoty obieha v automate okolo ťažkého zdroja po elipse a tá elipsa sa **pomaly stáča tým istým tempom, akým sa stáča dráha Merkúra okolo Slnka** (zhoda s teóriou na 1 až 2 %). Práve týmto javom v roku 1915 presvedčil Einstein svet, že jeho teória gravitácie je správna.
+O tri mesiace neskôr je obraz iný. Stroj dostal po mojich prebdených nociach a stovkách hodín novú stavbu a tá absolvovala pätnásť vopred zapečatených testov: štrnásť prešlo, jeden skončil ako nečitateľný a zopakovali sme ho lepším prístrojom. Píšeme teraz tento update, lebo najdôležitejší z nich dobehol teraz v noci 14. novembra 2026: balík hmoty obieha v našom automate (softvérový model DQC) okolo ťažkého zdroja po elipse a tá elipsa sa **pomaly stáča tým istým tempom, akým sa stáča dráha Merkúra okolo Slnka** (zhoda s teóriou na 1 až 2 %). Práve týmto javom v roku 1915 presvedčil Einstein svet, že jeho teória gravitácie je správna.
 
-Táto stránka vysvetľuje, čo presne sa podarilo, čo sa nepodarilo a prečo celý program mieri k otázke, na ktorú dnes fyzika nemá odpoveď: ako sa gravitácia správa vo svete kvánt.
+Na tejto stránke sa vám pokúsim vysvetliť, čo presne sa podarilo, čo sa nepodarilo a prečo celý program mieri k otázke, na ktorú dnes fyzika nemá odpoveď: ako sa gravitácia správa vo svete kvánt.
+
+Jednu vec poviem otvorene hneď na začiatku. Za celým programom je moja osobná stávka, že vesmír funguje ako softvérový program. Túto intuíciu nosím v sebe vyše dvoch desaťročí; prvá verzia môjho textu „Vesmír nehrá kocky – ale počítačovú hru“ vznikla už v roku 2008. Potom myšlienka dlhé roky ležala v zásuvke: taký stroj by jeden človek po večeroch nepostavil. Čakala na dobu umelej inteligencie, ktorá jej až teraz požičala ruky. Bez tej starej intuície by táto práca nevznikla. Je to stávka, nie výsledok: čo je naozaj zmerané a čo nie, oddeľujem v texte nižšie.
 
 <aside class="concept">
 <span class="concept-tag">Pripomenutie</span>
 <h4>Čo je DQC</h4>
-<p>Mriežka buniek, v každej celé čísla a jedno pravidlo, ktoré ich v každom „tiku“ prepočíta podľa susedov. Všetko je presné do posledného bitu a celý svet automatu sa dá pustiť dozadu až na začiatok. Projekt skúša, koľko skutočnej fyziky sa z takého stroja dá dostať. Netvrdí, že vesmír takým strojom <em>je</em>.</p>
+<p>Mriežka buniek, v každej celé čísla a jedno pravidlo, ktoré ich v každom „tiku“ prepočíta podľa susedov. Všetko je presné do posledného bitu a celý svet automatu sa dá pustiť dozadu až na začiatok. Projekt skúša, koľko skutočnej fyziky sa z takého stroja dá dostať. Dokázané to nie je, no moja osobná stávka znie, že vesmír takým strojom naozaj <em>je</em>.</p>
 </aside>
 
 ### Nová stavba: desať čísel a jedna účtovná kniha
 
-Predstavte si jednu bunku mriežky ako malú kocku priestoru. V novej stavbe v nej leží **desať čísel**, ktoré spolu opisujú miestnu geometriu:
+Predstavte si jednu bunku mriežky časopriestoru ako malú fiktívnu kocku v obrovskej 3D šachovnici, matematickej matici (príznačne anglicky „Matrix“). V novom modeli v nej leží zapísaných **10 čísel**, ktoré spolu opisujú miestny stav geometrie:
 
 - **jedno číslo** hovorí, ako rýchlo v tej bunke idú hodiny,
-- **tri čísla** hovoria, či a kam priestor „unáša“ (ako prúd v rieke),
+- **tri čísla** hovoria, či a kam priestor „unáša“ alebo „tlačí“ tok čísiel (ako prúd v rieke),
 - **šesť čísel** hovorí, ako je bunka natiahnutá: v ktorom smere je meter dlhší a v ktorom kratší.
 
 Desať nie je náhoda. Presne toľko nezávislých čísel má v každom bode aj Einsteinova teória; fyzici im hovoria metrika.
 
-Vedľa nich leží **účtovná kniha**: štyri čísla, ktoré evidujú, koľko energie a hybnosti v bunke práve je. Kniha sa vedie presne. Energia sa z bunky nemôže stratiť ani v nej vzniknúť; môže len pretiecť do susednej bunky, a čo jedna bunka stratí, druhá do bitu získa.
+Nad nimi bdie neúprosná a exaktná **účtovná kniha**: štyri čísla, ktoré evidujú, koľko energie a hybnosti v bunke práve je. Kniha sa vedie presne, celými číslami ako ucelenými tokenmi informácie: žiadne desatinné hodnoty, zvyšky po delení ani nepresnosti. Energia v jej základných jednotkách, tokenoch, sa z bunky nemôže stratiť ani v nej vzniknúť; môže len pretiecť do susednej bunky, a čo jedna bunka stratí, druhá do bitu presne získa.
 
-Celý mechanizmus gravitácie je potom slučka dvoch viet:
+Celý mechanizmus gravitácie je potom slučka dvoch prepojených princípov:
 
 1. **Čo je zapísané v knihe, to prehýba registre geometrie.** Kde je veľa energie, tam hodiny spomalia a priestor sa natiahne. Zmena sa šíri do okolia ako vlna, konečnou rýchlosťou.
 2. **Hmota registre číta.** Podľa nich vie, ako rýchlo jej idú hodiny a aký dlhý je meter, a podľa toho sa hýbe.
@@ -70,12 +72,12 @@ Celý mechanizmus gravitácie je potom slučka dvoch viet:
 <aside class="concept">
 <span class="concept-tag">Pojem</span>
 <h4>Zapečatený test</h4>
-<p>Každý test sa najprv napíše: čo sa bude merať, aké číslo má vyjsť a v akom pásme. K tomu sa vopred vymenujú <em>nesprávne</em> varianty pravidiel, ktoré na tom istom teste musia zlyhať; inak by test nič nedokazoval. Text aj program sa uložia do verzovacieho systému a až potom sa spustí beh na nastaveniach, ktoré dovtedy nikto nevidel. Výsledok sa už nedá prispôsobiť. Všetky čísla na tejto stránke sú z takýchto behov, ak nie je napísané inak.</p>
+<p>Každý test sa najprv napíše: čo sa bude merať, aké číslo má vyjsť a v akom pásme. K tomu sa vopred vymenujú <em>nesprávne</em> varianty pravidiel, ktoré na tom istom teste musia zlyhať; inak by test nič nedokazoval. Text aj program sa uložia do verzovacieho systému a až potom sa spustí beh na nastaveniach, ktoré dovtedy nikto nevidel. Výsledok sa už nedá prispôsobiť. Všetky čísla na tejto stránke sú z takýchto poctivých behov, ak nie je napísané inak.</p>
 </aside>
 
 ## Časť II — Výsledková listina
 
-Stavbu si možno predstaviť ako dom so štyrmi poschodiami. Čím vyššie, tým viac vecí naraz musí fungovať: na prvom poschodí beží len pole, na štvrtom sa dve telesá navzájom priťahujú poľom, ktoré samy vytvárajú.
+Stavbu softvérového modelu časopriestoru si možno predstaviť ako dom so štyrmi poschodiami. Čím vyššie, tým stúpa náročnosť a viac vecí naraz musí fungovať: na prvom poschodí sa tvorí len pole, na štvrtom sa dve telesá navzájom priťahujú poľom, ktoré samy vytvárajú.
 
 <figure>
 <svg viewBox="0 0 660 250" role="img" aria-label="Štyri poschodia stavby a stav každého: pole samo a hmota v hotovom poli sú zapečatené takmer celé, uzavretá slučka z polovice, dve živé telesá len na začiatku.">
@@ -100,11 +102,11 @@ Stavbu si možno predstaviť ako dom so štyrmi poschodiami. Čím vyššie, tý
 <figcaption>Plný dielik znamená zapečatený výsledok, prerušovaný otvorenú prácu. Dve spodné poschodia sú hotové do úrovne jemných opráv, dve horné sú na začiatku.</figcaption>
 </figure>
 
-### Poschodie 1: pole samo
+### Poschodie 1: samotné pole
 
 <ul class="score">
 <li><span class="val">0,998 / 0,996 / 1,008 zo vzorca</span><span><strong>Gravitačné vlny vyžarujú podľa učebnice.</strong> Kmitajúci zdroj v kocke 160 × 160 × 160 buniek vyžaruje vlny geometrie. Koľko energie odnášajú, ako slabnú so vzdialenosťou, do ktorých smerov idú a ako to závisí od rýchlosti kmitania, sedí so vzorcom, ktorým sa počítajú gravitačné vlny obiehajúcich hviezd.</span></li>
-<li><span class="val">dvojnásobok energie vlny, na 1 %</span><span><strong>Aj energia samotných vĺn spomaľuje hodiny.</strong> V Einsteinovej teórii „váži“ nielen hmota, ale aj energia poľa. V automate je to merateľné: vlna geometrie bez akejkoľvek hmoty spomalí hodiny presne tak, ako má. Staršia verzia účtovania, v ktorej časť energie vĺn chýbala, na tom istom teste neobstála.</span></li>
+<li><span class="val">dvojnásobok energie vlny, na 1 %</span><span><strong>Aj vlastná energia vĺn spomaľuje hodiny.</strong> V Einsteinovej teórii totiž „váži“ nielen hmota, ale aj energia poľa. V našom automate je to poctivo merateľné: vlna geometrie bez akejkoľvek hmoty spomalí hodiny presne tak, ako má. Staršia verzia účtovania, v ktorej časť energie vĺn chýbala, na tom istom teste zlyhávala.</span></li>
 </ul>
 
 ### Poschodie 2: hmota číta hotové pole
@@ -112,10 +114,10 @@ Stavbu si možno predstaviť ako dom so štyrmi poschodiami. Čím vyššie, tý
 Tu je pole predpísané a nehybné a skúša sa, či ho hmota a svetlo čítajú správne.
 
 <ul class="score">
-<li><span class="val">0,997 až 0,9998 z Einsteinovej hodnoty</span><span><strong>Svetlo sa pri hmote ohýba dvakrát viac, než čakal Newton.</strong> Ohyb svetla pri Slnku bol v roku 1919 prvým potvrdením Einsteinovej teórie; rozdiel proti Newtonovi robí práve natiahnutie priestoru. V automate vychádza ohyb aj oneskorenie lúča na Einsteinovu hodnotu, nezávisle od farby svetla.</span></li>
+<li><span class="val">0,997 až 0,9998 z Einsteinovej hodnoty</span><span><strong>Svetlo sa pri hmote ohýba dvakrát viac, než čakal Newton.</strong> Ohyb svetla pri Slnku bol v roku 1919 prvým potvrdením Einsteinovej teórie; rozdiel proti Newtonovi robí práve natiahnutie priestoru. V automate vychádza ohyb aj oneskorenie lúča podľa Einsteinovej hodnoty, nezávisle od farby svetla.</span></li>
 <li><span class="val">rozdiel pádu pod 0,04 %</span><span><strong>Rôzne telesá padajú rovnako.</strong> Dva rôzne balíky hmoty pustené v tom istom poli padajú rovnako rýchlo. Je to Galileiho pokus so šikmou vežou, tu na celých číslach.</span></li>
-<li><span class="val">jedna geometria pre všetkých</span><span><strong>Hodiny, pravítka aj vlny vidia ten istý priestor.</strong> Dve rôzne telesá a vlna merajú tú istú geometriu až po jemné opravy. Nie je to samozrejmosť: v zle navrhnutom modeli by každý druh hmoty „cítil“ iný priestor.</span></li>
-<li><span class="val">0,1 až 0,4 % od teórie</span><span><strong>Ohyb svetla sedí aj v jemnej oprave.</strong> Pri silnejšom poli pribudne k ohybu svetla druhá, jemnejšia oprava s presne známou hodnotou. Automat ju trafil v dvoch nezávislých testoch. Iné rozumne vyzerajúce varianty pravidiel vyšli o 6 až 14 % vedľa a týmito testami vypadli.</span></li>
+<li><span class="val">jedna geometria pre všetkých</span><span><strong>Hodiny, pravítka aj vlny vidia ten istý priestor.</strong> Dve rôzne telesá a vlna merajú tú istú geometriu vrátane jemných dodatkov druhého rádu. Nie je to samozrejmosť: v zle navrhnutom modeli by každý druh hmoty „cítil“ iný priestor.</span></li>
+<li><span class="val">0,1 až 0,4 % od teórie</span><span><strong>Ohyb svetla sedí aj v jemnom dodatku druhého rádu.</strong> Pri silnejšom poli pribudne k ohybu svetla druhá, jemnejšia oprava s presne známou hodnotou. Automat ju trafil v dvoch nezávislých testoch. Iné rozumne vyzerajúce varianty pravidiel vyšli o 6 až 14 % vedľa a týmito testami vypadli.</span></li>
 <li><span class="val">do 40 % rýchlosti svetla</span><span><strong>Teleso v pohybe sa správa podľa špeciálnej relativity.</strong> Balík hmoty letiaci mriežkou sa skracuje a jeho energia rastie presne podľa Einsteinových vzorcov, hoci mriežka pod ním stojí.</span></li>
 <li><span class="val">1,066 a 1,060 proti 1,0495</span><span><strong>Elipsa obehu sa stáča ako dráha Merkúra.</strong> Prvé finále programu. Balík hmoty obehol ťažký zdroj trikrát, spolu 47 462 tikov, a po každom obehu sa jeho elipsa pootočila. Tempo stáčania sedí s Einsteinovou teóriou na 1 až 2 %. Staré pravidlo čítania poľa by dalo trojnásobok a testom vypadlo.</span></li>
 </ul>
@@ -140,7 +142,7 @@ Tu je pole predpísané a nehybné a skúša sa, či ho hmota a svetlo čítajú
   <text x="470" y="200" class="acc">Automat: stáča sa</text>
   <text x="470" y="218" class="acc">Einsteinovým tempom.</text>
 </svg>
-<figcaption>Obeh v automate (schéma, pootočenie je zväčšené). Pri Merkúre robí toto stáčanie 43 oblúkových sekúnd za storočie; v teste je pole oveľa silnejšie, aby bol jav merateľný za tri obehy.</figcaption>
+<figcaption>Obeh v automate (schéma, pootočenie je zväčšené). Pri Merkúre robí toto stáčanie (odborne precesia perihélia) 43 oblúkových sekúnd za storočie; v teste je pole oveľa silnejšie, aby bol jav merateľný za tri obehy.</figcaption>
 </figure>
 
 ### Poschodia 3 a 4: slučka sa uzatvára
@@ -167,24 +169,24 @@ Výsledkovú listinu treba čítať spolu s touto časťou. Bez nej by bola rekl
 <aside class="concept">
 <span class="concept-tag">Poctivá poznámka</span>
 <h4>Je to teda Einsteinova gravitácia?</h4>
-<p>Nie. Správne tvrdenie je užšie: v situáciách, ktoré sme testovali (slabé až stredne silné pole, svetlo, hodiny, pád, obeh, vlny), dáva automat tie isté čísla ako Einsteinova teória, v pásmach uvedených pri každom teste. Či sa zhoda udrží v silnom poli a v plnej dynamike, je otvorené. V jednom čísle sa model od teórie už dnes líši.</p>
+<p>Zatiaľ nie. Správne tvrdenie je užšie: v situáciách, ktoré sme testovali (slabé až stredne silné pole, svetlo, hodiny, pád, obeh, vlny), dáva automat tie isté čísla ako Einsteinova teória, v pásmach uvedených pri každom teste. Či sa zhoda udrží v silnom poli a v plnej dynamike, je otvorené pre ďalší výskum a experimenty. V jednom čísle sa model od teórie už dnes líši.</p>
 </aside>
 
 ## Časť IV — Kam smerujeme: kvantová gravitácia
 
 ### Otázka, na ktorú fyzika nemá odpoveď
 
-Fyzika má dve veľké teórie. Kvantová mechanika opisuje atómy a častice. Einsteinova teória opisuje gravitáciu. Obe sú overené s ohromnou presnosťou a nevedia sa dohodnúť na jednej jednoduchej otázke.
+Fyzika má dve veľké teórie. Kvantová mechanika opisuje atómy a častice a zatiaľ nezrovnaná Einsteinova teória opisuje gravitáciu. Obe sú overené s ohromnou presnosťou a nevedia sa dohodnúť na jednej jednoduchej otázke.
 
-Kvantová častica môže byť v stave, ktorému sa hovorí superpozícia: jej vlna je na dvoch miestach súčasne. Hmota však vytvára gravitačné pole. **Aké pole vytvára teleso, ktorého vlna je „tu aj tam“?** Jedno pole uprostred? Dve polovičné? Alebo je aj samo pole v superpozícii?
+Kvantová častica môže byť v stave, ktorému sa hovorí superpozícia: jej vlna je na dvoch miestach súčasne. Hmota však vytvára gravitačné pole. A tu tkvie jadro nezrovnalosti: **Aké pole vytvára teleso, ktorého vlna je „tu a zároveň aj inde“?** Jedno ucelené pole uprostred? Dve polovičné polia? Alebo je aj samotné pole v superpozícii, teda má oba tvary naraz?
 
-Nevie sa to. Niekoľko laboratórií vo svete pripravuje stolové experimenty, ktoré by to mali rozhodnúť: dve drobné telesá, každé v superpozícii, sa majú nechať pôsobiť na seba len gravitáciou a sleduje sa, či sa pritom kvantovo previažu. Meranou veličinou je fáza, ktorá sa medzi nimi nazbiera.
+To zatiaľ dnešná fyzika nevie. Niekoľko laboratórií vo svete však už dnes pripravuje stolové experimenty, ktoré by to mali rozhodnúť: dve drobné telesá, každé v superpozícii, sa majú nechať pôsobiť na seba len gravitáciou a sleduje sa, či sa pritom kvantovo previažu. Meranou veličinou je fáza, ktorá sa medzi nimi nazbiera.
 
 ### Čo k tomu môže povedať stroj na celých číslach
 
-DQC má k tejto otázke nezvyčajný prístup, lebo v ňom nie je náhoda. Vlna je skutočné pole z celých čísel a naozaj je rozprestretá na oboch miestach. Skutočná poloha častice, „bodka“, je vždy len na jednom z nich. To, čo sa v laboratóriu javí ako náhoda, je v automate len neznalosť presného stavu všetkých buniek.
+DQC má k tejto otázke nezvyčajný prístup, lebo v ňom neexistuje náhoda. Ako som písal v mojom pôvodnom článku, podporujúc slávny výrok Alberta Einsteina „Boh nehrá kocky“. Vlna je skutočné pole z celých čísel a naozaj je rozprestretá na oboch miestach. Skutočná poloha častice, „bodka“, je vždy len na jednom z nich. To, čo sa v laboratóriu javí ako náhoda, je v našom automate presne daný výsledok; náhodne vyzerá len tomu, kto nepozná presný stav všetkých buniek.
 
-Otázka kvantovej gravitácie sa tým mení z filozofickej na konštrukčnú: **čo sa zapisuje do účtovnej knihy, vlna alebo bodka?** Kniha prehýba geometriu, takže odpoveď rozhoduje o tom, aké pole teleso v superpozícii vytvára. Každú možnosť sa dá postaviť, spustiť a zmerať. A keďže stroj sa dá pustiť dozadu, dá sa pri každej presne ukázať, kde bola informácia v ktoromkoľvek okamihu.
+Otázka kvantovej gravitácie sa tým mení z filozofickej na konštrukčnú: **čo sa zapisuje do účtovnej knihy, vlna alebo bodka?** Práve táto účtovná kniha prehýba geometriu, takže odpoveď rozhoduje o tom, aké pole teleso v superpozícii vytvára. Každú možnosť sa dá postaviť, spustiť a zmerať. A keďže stroj sa dá pustiť dozadu, dá sa pri každej presne ukázať, kde bola informácia v ktoromkoľvek okamihu.
 
 Obe polovice tejto úlohy už v automate jednotlivo stoja:
 
@@ -269,7 +271,7 @@ Toto sú kandidáti, nie výsledky. Sú to veci, ktoré bežný výpočet buď n
 <div class="finale">
 <h3>Čo z toho plynie</h3>
 <p>V auguste mal automat kvantovú stranu a z gravitácie len hodiny, ktoré pri hmote tikajú pomalšie. V novembri má pole s desiatimi číslami na bunku, ktoré vyžaruje vlny podľa učebnice, ohýba svetlo Einsteinovým dvojnásobkom, nechá rôzne telesá padať rovnako a stáča elipsu obehu ako dráhu Merkúra. <strong>To všetko na celých číslach, bez jediného zaokrúhlenia a s možnosťou pustiť každý beh dozadu.</strong></p>
-<p>Zároveň nemá to najdôležitejšie: dve telesá, ktoré by okolo seba vydržali obiehať vo vlastnom poli. A stále platí, čo platilo v auguste. Nie je to tvrdenie, že vesmír je automat. Je to rastúci zoznam vecí, ktoré taký automat dokáže, a presný zoznam tých, ktoré zatiaľ nedokáže.</p>
+<p>Zároveň nemá to najdôležitejšie: dve telesá, ktoré by okolo seba vydržali obiehať vo vlastnom poli. A jedno treba povedať otvorene. Že vesmír je softvérový program, je moja osobná stávka, nie dokázaný výsledok. Na stole je zatiaľ rastúci zoznam vecí, ktoré taký automat dokáže, a presný zoznam tých, ktoré zatiaľ nedokáže.</p>
 <p>Kvantová gravitácia je na tejto ceste cieľ, nie výsledok. Dôvod, prečo k nej mierime, je jednoduchý: je to otázka, pri ktorej stroj bez náhody a s presnou účtovnou knihou musí dať jednoznačnú odpoveď, a tú odpoveď bude možné porovnať s meraním.</p>
 </div>
 
