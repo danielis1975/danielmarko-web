@@ -1,0 +1,88 @@
+---
+import { localizePath, type Lang } from "../i18n";
+import { Content as EnContent } from "../dqc/update-en.md";
+import { Content as SkContent } from "../dqc/update-sk.md";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const Content = lang === "sk" ? SkContent : EnContent;
+const otherHref = localizePath("/dqc/update", lang === "sk" ? "en" : "sk");
+const sk = lang === "sk";
+---
+
+<section class="grain relative overflow-hidden border-b border-line">
+  <div
+    class="absolute inset-0 z-0 opacity-[0.13]"
+    style="background:linear-gradient(140deg,#4f46e5,#0891b2)"
+    aria-hidden="true"
+  >
+  </div>
+  <div class="relative z-10 mx-auto max-w-5xl px-5 pb-10 pt-12">
+    <a
+      href={localizePath("/dqc", lang)}
+      class="text-sm text-muted transition-colors hover:text-ink"
+      >← {sk ? "Späť na DQC" : "Back to DQC"}</a
+    >
+    <div class="mt-6 flex items-center gap-3">
+      <span
+        class="flex h-11 w-11 items-center justify-center rounded-2xl text-xl text-white shadow-lg"
+        style="background:linear-gradient(140deg,#4f46e5,#0891b2)">⚛</span
+      >
+      <div>
+        <p class="text-xs font-semibold uppercase tracking-widest text-accent">
+          {sk ? "Správa o stave · november 2026" : "Progress report · November 2026"}
+        </p>
+        <h1
+          class="font-display text-3xl font-semibold tracking-tight sm:text-4xl"
+        >
+          {sk ? "Od hodín k obežnej dráhe" : "From clocks to orbits"}
+        </h1>
+        <p class="text-sm text-muted">
+          {
+            sk
+              ? "Čo DQC dokázalo do novembra 2026 a prečo mieri ku kvantovej gravitácii"
+              : "What DQC has shown by November 2026, and why it is heading for quantum gravity"
+          }
+        </p>
+      </div>
+    </div>
+    <p class="mt-5 max-w-3xl text-muted">
+      {
+        sk
+          ? "Malý domáci výskumný program skúša, koľko skutočnej fyziky sa dá dostať zo stroja, ktorý počíta len s celými číslami. Za tri mesiace v ňom pribudlo pole, ktoré sa v testovaných situáciách správa ako gravitácia: ohýba svetlo, spomaľuje hodiny a stáča obežnú dráhu ako dráhu Merkúra. Táto stránka vysvetľuje bez potreby fyzikálneho vzdelania, čo sa podarilo, čo nie a kam to mieri."
+          : "A small home research programme is testing how much real physics can be drawn from a machine that computes with whole numbers only. In three months it gained a field that, in the situations tested, behaves like gravity: it bends light, slows clocks and turns an orbit the way Mercury's orbit turns. This page explains, with no physics background needed, what worked, what did not, and where it is heading."
+      }
+    </p>
+    <p class="mt-3 text-xs text-muted">
+      {
+        sk
+          ? "Stav k 14. novembru 2026 · zostavené z projektového denníka · čísla sú zo zapečatených behov, ak nie je uvedené inak"
+          : "State as of 14 November 2026 · compiled from the project journal · figures are from sealed runs unless stated otherwise"
+      }
+    </p>
+  </div>
+</section>
+
+<section class="mx-auto max-w-5xl px-5 py-10">
+  <div class="mb-6 flex items-center justify-between gap-4">
+    <div class="flex flex-wrap gap-2">
+      <a
+        href="https://doi.org/10.5281/zenodo.21464146"
+        rel="noopener"
+        target="_blank"
+        class="rounded-full border border-line px-4 py-1.5 text-xs font-semibold uppercase tracking-wide transition-colors hover:border-accent hover:text-accent"
+        >{sk ? "Preprint na Zenode ↗" : "Preprint on Zenodo ↗"}</a
+      >
+    </div>
+    <a
+      href={otherHref}
+      class="rounded-full border border-line px-4 py-1.5 text-xs font-semibold uppercase tracking-wide transition-colors hover:border-accent hover:text-accent"
+      >{sk ? "EN" : "SK"}</a
+    >
+  </div>
+  <article class="prose">
+    <Content />
+  </article>
+</section>

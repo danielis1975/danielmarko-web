@@ -13,9 +13,10 @@ const c = content(project, lang);
 const [g1, g2] = project.gradient;
 
 const others = projects.filter((p) => p.slug !== project.slug).slice(0, 3);
-const feature = project.feature
-  ? { href: localizePath(project.feature.href, lang), ...project.feature[lang] }
-  : null;
+const features = (project.features ?? []).map((f) => ({
+  href: localizePath(f.href, lang),
+  ...f[lang],
+}));
 ---
 
 <!-- HERO -->
@@ -142,8 +143,9 @@ const feature = project.feature
 
 <!-- FEATURE ESSAY -->
 {
-  feature && (
-    <section class="mx-auto max-w-5xl px-5 pb-16">
+  features.length > 0 && (
+    <section class="mx-auto max-w-5xl space-y-6 px-5 pb-16">
+      {features.map((feature) => (
       <a
         href={feature.href}
         class="group block overflow-hidden rounded-3xl border border-line bg-card p-7 transition-all hover:-translate-y-0.5 hover:shadow-xl sm:p-9"
@@ -166,6 +168,7 @@ const feature = project.feature
           <span class="transition-transform group-hover:translate-x-1">→</span>
         </span>
       </a>
+      ))}
     </section>
   )
 }
