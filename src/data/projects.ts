@@ -144,6 +144,14 @@ export const projects: Project[] = [
       { label: "Podcast: The First Conversation (SK)", url: "/mira/podcast" },
       { label: "Independent analysis", url: "/mira/analysis" },
       {
+        label: "Mira — architecture (EN)",
+        url: "https://claude.ai/artifact/007fb0e8-4497-40f1-83cf-5a5da982f73e",
+      },
+      {
+        label: "Mira — architektúra (SK)",
+        url: "https://claude.ai/artifact/9e466684-c2eb-47e1-afd6-57f2384e6a53",
+      },
+      {
         label: "Alignment case study",
         url: "https://github.com/danielis1975/mira-alignment-case-study",
       },
