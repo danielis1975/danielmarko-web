@@ -24,7 +24,8 @@ const modes=[
       <div>
         <a href={localizePath("/",lang)+"#projects"}>← {t("Projekty","Projects")}</a>
         <p class="kicker">DQC · {t("Diskrétny kvantový časopriestor","Discrete Quantum Spacetime")}</p>
-        <h1>{t("Kam sa podeje","Where does")} <em>{t("desiaty token?","the tenth token go?")}</em></h1>
+        <h1>{t("Softvér","The software")} <em>{t("časopriestoru","of spacetime")}</em></h1>
+        <p class="subt">{t("Bunky, celé čísla a dráha, ktorá sa stočila sama","Cells, whole numbers and an orbit that turned by itself")}</p>
         <p>{t("Predstavte si, že vesmír počíta iba s celými číslami. Jedna bunka má desať nedeliteľných jednotiek energie a chce ich spravodlivo rozdeliť medzi troch susedov. Každému dá tri.","Imagine a universe that counts only in whole numbers. One cell has ten indivisible units of energy to share equally among three neighbours. Each gets three.")}</p>
         <p>{t("Jeden token zostane. Kde je práve teraz? A čo spôsobí v ďalšom okamihu?","One token is left over. Where is it right now? And what will it do in the next instant?")}</p>
         <p class="keyd"><strong>{t("Relativitu som do modelu neprogramoval. Dal som bunkám len hodiny, mierku a pravidlo výmeny so susedmi. Stáčanie dráhy si našli samy.","I did not program relativity into the model. I gave the cells only clocks, a scale and a rule for exchanging with their neighbours. They found the turning of the orbit by themselves.")}</strong> <a href="#orbit">{t("Ako →","How →")}</a></p>
@@ -113,6 +114,7 @@ article{font-size:clamp(17px,1.3vw,20px);line-height:1.72;color:#18313d}
 .night{background:radial-gradient(ellipse at 75% 50%,#103548,#061522 69%);color:#daedf1;scroll-margin-top:70px}
 .spread{max-width:1230px;margin:auto;padding:clamp(48px,6vw,100px) 6%;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:6%}
 .hero{padding-top:42px}
+.subt{font-family:var(--font-display);font-size:clamp(22px,2vw,30px);line-height:1.25;color:#b6d4dc;margin:.5em 0 .9em;letter-spacing:-.01em}
 .orbitspread{grid-template-columns:minmax(0,1fr);gap:28px}
 .orbitspread>div:first-child{max-width:760px}
 .keyd{border-left:4px solid #ffba67;background:rgba(255,186,103,.1);padding:16px 20px;border-radius:0 14px 14px 0;font-size:clamp(17px,1.3vw,20px);line-height:1.6;color:#fff;max-width:860px;margin:6px 0 24px}
