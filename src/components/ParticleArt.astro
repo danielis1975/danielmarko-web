@@ -143,24 +143,21 @@ const sk = Astro.props.lang === "sk";
     for (let i = 0; i < 60 * 34; i++) step(1 / 60);            // start with a pattern partly built
     draw();
     new ResizeObserver(() => { resize(); draw(); }).observe(cv);
-    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      let visible = false, last = 0;
-      const loop = (ms: number) => {
-        if (!visible) return;
-        step(Math.min(0.05, (ms - last) / 1000 || 1 / 60)); last = ms; draw(); requestAnimationFrame(loop);
-      };
-      new IntersectionObserver((es) => {
-        const v = es.some((e) => e.isIntersecting);
-        if (v && !visible) { visible = true; last = performance.now(); requestAnimationFrame(loop); }
-        visible = v;
-      }).observe(cv);
-    }
+    // runs while on screen; a click or tap pauses and resumes it
+    let visible = false, paused = false, running = false, last = 0;
+    const loop = (ms: number) => {
+      if (!visible || paused) { running = false; return; }
+      step(Math.min(0.05, (ms - last) / 1000 || 1 / 60)); last = ms; draw(); requestAnimationFrame(loop);
+    };
+    const kick = () => { if (visible && !paused && !running) { running = true; last = performance.now(); requestAnimationFrame(loop); } };
+    new IntersectionObserver((es) => { visible = es.some((e) => e.isIntersecting); kick(); }).observe(cv);
+    cv.addEventListener("click", () => { paused = !paused; kick(); });
   }
 </script>
 
 <style>
 .part{margin:2em 0 0}
-.partcv{display:block;width:100%;aspect-ratio:16/8;border-radius:18px;background:#061522}
+.partcv{cursor:pointer;display:block;width:100%;aspect-ratio:16/8;border-radius:18px;background:#061522}
 .part figcaption{font-size:14px;line-height:1.6;color:#4f6a73;margin-top:12px}
 @media(max-width:700px){.partcv{aspect-ratio:4/3}}
 </style>

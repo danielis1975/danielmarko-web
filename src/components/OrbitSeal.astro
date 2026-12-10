@@ -12,6 +12,7 @@ const L = {
   peri: t("periastron", "periastron"),
   turn: t("stočenie za obeh", "turn per revolution"),
   diff: t("rozdiel D = V5 − V4e", "difference D = V5 − V4e"),
+  rosette: t("rozeta: pootočenie od 1. periastra", "rosette: turn since the 1st periastron"),
   waiting: t("čaká sa na 2. periastron…", "waiting for the 2nd periastron…"),
   rev: t("obeh", "rev."),
   g: t("väzba g", "coupling g"),
@@ -27,12 +28,15 @@ const L = {
   <script type="application/json" data-seal-data set:html={JSON.stringify({ seal, L })} />
   <div class="stage">
     <figure class="main">
+      <button class="bigplay" type="button" aria-label={L.play}><span>▶</span></button>
       <canvas class="orbits" aria-label={t("Animované relatívne dráhy telesa C okolo telesa A pri oboch pravidlách", "Animated relative orbits of body C around body A under both rules")}></canvas>
       <div class="legend">
         <span><i class="gold"></i>V5 · {t("s poľom posunu", "with shift field")}</span>
         <span><i class="blue"></i>V4e · {t("bez neho", "without it")}</span>
         <span><i class="white"></i>{t("teleso A", "body A")}</span>
       </div>
+      <p class="loopnote">{t("Po zmeraných dvoch obehoch sa animácia opakuje: každé pravidlo znova prejde svoje dva zmerané obehy, otočené o svoje zmerané stočenie. Tak z tých istých údajov postupne vyrastá rozeta. Zlatá rozeta (V5) sa točí rýchlejšie než modrá (V4e) a rozdiel je práve D.",
+        "After the two measured revolutions the animation repeats: each rule replays its own two measured revolutions, rotated by its own measured turn. The rosette grows from the same data. The gold rosette (V5) turns faster than the blue one (V4e), and the difference is D.")}</p>
     </figure>
     <div class="side">
       <div class="panel">
@@ -58,7 +62,7 @@ const L = {
       <button type="button" data-g="1.5">1,5</button>
     </div>
     <label class="row">{t("Rýchlosť", "Speed")}
-      <select class="speed"><option value="0.5">0,5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select>
+      <select class="speed"><option value="1">1×</option><option value="4" selected>4×</option><option value="16">16×</option></select>
     </label>
     <label class="row"><input class="trails" type="checkbox" checked />{t("Celé stopy", "Full trails")}</label>
     <label class="row"><input class="series" type="checkbox" />{t("Prehrať celú sériu", "Play the whole series")}</label>
@@ -78,6 +82,7 @@ const L = {
   type XY = [number, number];
   type Run = { t0: number; dt: number; xy: XY[]; peri: number[]; prec: number[]; Pr: number };
   type Seal = { runs: Record<string, Record<"V5" | "V4e", Run>>; D1: number; D1err: number; D2: number; ref: number; band: number; Dmid: Record<string, number>; sigmaMid: number };
+  type Rule = "V5" | "V4e";
   const COL = { V5: "#ffba67", V4e: "#83eafe", A: "#ffffff", grid: "#284557", dim: "#6f8f99", text: "#daedf1" };
   const RULES = ["V5", "V4e"] as const;
 
@@ -86,96 +91,141 @@ const L = {
     const q = <T extends Element>(s: string) => root.querySelector<T>(s)!;
     const cv = q<HTMLCanvasElement>(".orbits"), dial = q<HTMLCanvasElement>(".dial");
     const scrub = q<HTMLInputElement>(".scrub"), clock = q<HTMLElement>(".clock"), readout = q<HTMLElement>(".readout");
-    const playBtn = q<HTMLButtonElement>(".play"), mag = q<HTMLInputElement>(".mag"), magv = q<HTMLElement>(".magv");
+    const playBtn = q<HTMLButtonElement>(".play"), bigPlay = q<HTMLButtonElement>(".bigplay"), mag = q<HTMLInputElement>(".mag"), magv = q<HTMLElement>(".magv");
     const speed = q<HTMLSelectElement>(".speed"), trails = q<HTMLInputElement>(".trails"), series = q<HTMLInputElement>(".series");
     const chart = q<SVGSVGElement>(".chart");
     const num = (x: number, d = 3) => { const s = x.toFixed(d); return L.sk ? s.replace(".", ",") : s; };
     const signed = (x: number, d = 3) => (x >= 0 ? "+" : "−") + num(Math.abs(x), d);
 
-    let g = "1.0", tm = 0, playing = false, last = 0;
-    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let g = "1.0", tm = 0, playing = false, last = 0, restartTimer = 0;
     const run = () => seal.runs[g];
-    const tEnd = () => { const r = run().V5; return r.t0 + r.dt * (r.xy.length - 1); };
 
     // Catmull–Rom interpolation of the 25-unit samples
-    function pos(r: Run, time: number): XY {
+    function posRaw(r: Run, time: number): XY {
       const u = Math.max(0, Math.min(r.xy.length - 1.0001, (time - r.t0) / r.dt));
       const i = Math.floor(u), f = u - i, P = (k: number) => r.xy[Math.max(0, Math.min(r.xy.length - 1, k))];
       const p0 = P(i - 1), p1 = P(i), p2 = P(i + 1), p3 = P(i + 2);
       const c = (a: number, b: number, c2: number, d: number) => 0.5 * (2 * b + (-a + c2) * f + (2 * a - 5 * b + 4 * c2 - d) * f * f + (-a + 3 * b - 3 * c2 + d) * f * f * f);
       return [c(p0[0], p1[0], p2[0], p3[0]), c(p0[1], p1[1], p2[1], p3[1])];
     }
-    const periAngle = (r: Run, k: number) => { const [x, y] = pos(r, r.peri[k]); return Math.atan2(y, x); };
+    const ang = (p: XY) => Math.atan2(p[1], p[0]);
+    // Loop: after the measured periastra 1→3, replay the same two revolutions rotated by the measured turn.
+    type Loop = { p1: number; p3: number; Lp: number; delta: number; base: number[]; angles: number[] };
+    const loopCache = new Map<string, Loop>();
+    function loop(rule: Rule): Loop {
+      const key = g + rule; if (loopCache.has(key)) return loopCache.get(key)!;
+      const r = run()[rule], base = r.peri.slice(0, 3), angles = base.map((tp) => ang(posRaw(r, tp)));
+      let delta = angles[2] - angles[0]; delta = Math.atan2(Math.sin(delta), Math.cos(delta));
+      const v = { p1: base[0], p3: base[2], Lp: base[2] - base[0], delta, base, angles }; loopCache.set(key, v); return v;
+    }
+    function pos(rule: Rule, time: number): XY {
+      const r = run()[rule], l = loop(rule);
+      if (time <= l.p3) return posRaw(r, time);
+      const k = Math.ceil((time - l.p3) / l.Lp), [x, y] = posRaw(r, time - k * l.Lp), a = k * l.delta;
+      return [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a)];
+    }
+    // all periastra up to time t: [{t, angle, interval index for prec}]
+    function periUpTo(rule: Rule, t: number) {
+      const l = loop(rule), out: { t: number; a: number }[] = [];
+      l.base.forEach((tp, i) => { if (tp <= t) out.push({ t: tp, a: l.angles[i] }); });
+      for (let k = 1; ; k++) {
+        const t2 = l.base[1] + k * l.Lp, t3 = l.base[2] + k * l.Lp;
+        if (t2 > t) break; out.push({ t: t2, a: l.angles[1] + k * l.delta });
+        if (t3 > t) break; out.push({ t: t3, a: l.angles[2] + k * l.delta });
+      }
+      return out;
+    }
+    // length of the show: until the faster rosette (V5) has turned a full circle (bounded)
+    const nLoops = () => Math.max(4, Math.min(60, Math.ceil((2 * Math.PI) / Math.max(1e-3, Math.abs(loop("V5").delta)))));
+    const tStart = () => run().V5.t0;
+    const tEnd = () => loop("V5").p3 + (nLoops() - 1) * loop("V5").Lp;
 
     function fit(c: HTMLCanvasElement) {
-      const w = c.clientWidth, h = c.clientHeight, d = devicePixelRatio || 1;
+      const w = c.clientWidth, h = c.clientHeight, d = Math.min(2, devicePixelRatio || 1);
       if (c.width !== Math.round(w * d) || c.height !== Math.round(h * d)) { c.width = Math.round(w * d); c.height = Math.round(h * d); }
-      const ctx = c.getContext("2d")!; ctx.setTransform(d, 0, 0, d, 0, 0); return { ctx, w, h };
+      const ctx = c.getContext("2d")!; ctx.setTransform(d, 0, 0, d, 0, 0); return { ctx, w, h, d };
+    }
+    const RW = 23;
+    let geo = { w: 0, h: 0, s: 1, cx: 0, cy: 0 };
+    const X = (p: XY) => geo.cx + p[0] * geo.s, Y = (p: XY) => geo.cy - p[1] * geo.s;
+
+    // persistent rosette layer: segments are added as time advances, never redrawn every frame
+    const layer = document.createElement("canvas"), lctx = layer.getContext("2d")!;
+    let layerT = -1, layerKey = "";
+    function layerSync() {
+      const key = g + ":" + cv.width + "x" + cv.height;
+      if (key !== layerKey || tm < layerT) {
+        layerKey = key; layer.width = cv.width; layer.height = cv.height;
+        const d = cv.width / Math.max(1, geo.w); lctx.setTransform(d, 0, 0, d, 0, 0); layerT = tStart();
+      }
+      if (tm <= layerT) return;
+      for (const rule of RULES) {
+        lctx.strokeStyle = COL[rule]; lctx.globalAlpha = rule === "V5" ? 0.42 : 0.34; lctx.lineWidth = rule === "V5" ? 1.3 : 1.1;
+        lctx.beginPath(); let p = pos(rule, layerT); lctx.moveTo(X(p), Y(p));
+        for (let tt = layerT + 4; tt <= tm; tt += 4) { p = pos(rule, tt); lctx.lineTo(X(p), Y(p)); }
+        p = pos(rule, tm); lctx.lineTo(X(p), Y(p)); lctx.stroke();
+      }
+      lctx.globalAlpha = 1; layerT = tm;
     }
 
     function drawOrbits() {
       const { ctx, w, h } = fit(cv);
+      geo = { w, h, s: Math.min(w, h) / (2 * RW), cx: w / 2, cy: h / 2 };
+      const s = geo.s, cx = geo.cx, cy = geo.cy;
       ctx.clearRect(0, 0, w, h);
-      const R = 23, s = Math.min(w, h) / (2 * R), cx = w / 2, cy = h / 2;
-      const X = (p: XY) => cx + p[0] * s, Y = (p: XY) => cy - p[1] * s;
       // faint foam backdrop: the orbit lives on a cell lattice
       ctx.strokeStyle = "rgba(40,69,87,.55)"; ctx.lineWidth = 0.8; ctx.beginPath();
       const hs = 1.15, sq = Math.sqrt(3);
-      for (let q = -16; q <= 16; q++) for (let rr = -14; rr <= 14; rr++) {
-        const hx = hs * sq * (q + rr / 2), hy = hs * 1.5 * rr;
-        if (Math.abs(hx) > R || Math.abs(hy) > R) continue;
+      for (let qq = -16; qq <= 16; qq++) for (let rr = -14; rr <= 14; rr++) {
+        const hx = hs * sq * (qq + rr / 2), hy = hs * 1.5 * rr;
+        if (Math.abs(hx) > RW || Math.abs(hy) > RW) continue;
         for (let i = 0; i <= 6; i++) { const a = (Math.PI / 3) * i + Math.PI / 6, p: XY = [hx + hs * Math.cos(a), hy + hs * Math.sin(a)]; i ? ctx.lineTo(X(p), Y(p)) : ctx.moveTo(X(p), Y(p)); }
       }
       ctx.stroke();
       ctx.lineWidth = 1; ctx.setLineDash([2, 5]); ctx.strokeStyle = COL.grid;
       for (const rr of [5, 10, 15, 20]) { ctx.beginPath(); ctx.arc(cx, cy, rr * s, 0, 2 * Math.PI); ctx.stroke(); }
-      ctx.setLineDash([]); ctx.beginPath(); ctx.moveTo(cx - R * s, cy); ctx.lineTo(cx + R * s, cy); ctx.moveTo(cx, cy - R * s); ctx.lineTo(cx, cy + R * s); ctx.stroke();
+      ctx.setLineDash([]);
       ctx.fillStyle = COL.dim; ctx.font = "11px system-ui"; ctx.fillText("20", cx + 20 * s + 3, cy - 3);
 
+      if (trails.checked) { layerSync(); ctx.drawImage(layer, 0, 0, w, h); }
       for (const rule of RULES) {
-        const r = run()[rule], col = COL[rule], Pr = r.Pr;
-        // periastron rays: line between the centres at each closest approach
-        r.peri.forEach((tp, k) => {
-          if (tp > tm) return;
-          const a = periAngle(r, k), len = 22.4;
-          ctx.strokeStyle = col; ctx.globalAlpha = 0.85; ctx.lineWidth = 1.4; ctx.setLineDash(rule === "V4e" ? [5, 4] : []);
-          ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(a) * len * s, cy - Math.sin(a) * len * s); ctx.stroke();
-          ctx.setLineDash([]); ctx.globalAlpha = 1; ctx.fillStyle = col; ctx.font = "600 12px system-ui";
-          const lr = rule === "V5" ? 23.4 : 21.2;
-          ctx.fillText(String(k + 1), cx + Math.cos(a) * lr * s - 4, cy - Math.sin(a) * lr * s + 4);
+        const r = run()[rule], col = COL[rule], list = periUpTo(rule, tm), n = list.length;
+        // periastron rays: newest bright, older ones fade into the rosette
+        list.forEach((pk, k) => {
+          const age = n - 1 - k, a = Math.max(0.12, 0.9 - age * 0.09);
+          ctx.strokeStyle = col; ctx.globalAlpha = a; ctx.lineWidth = age === 0 ? 1.8 : 1; ctx.setLineDash(rule === "V4e" ? [5, 4] : []);
+          ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(pk.a) * 22.4 * s, cy - Math.sin(pk.a) * 22.4 * s); ctx.stroke();
         });
-        // trail
-        const t0 = trails.checked ? r.t0 : Math.max(r.t0, tm - 0.35 * Pr), step = 4;
-        let prev = pos(r, t0);
-        for (let tt = t0 + step; tt <= tm; tt += step) {
-          const p = pos(r, tt), age = (tm - tt) / Pr;
-          ctx.globalAlpha = Math.max(0.12, 1 - age * 0.9); ctx.strokeStyle = col; ctx.lineWidth = rule === "V5" ? 2 : 1.6;
-          ctx.setLineDash(rule === "V4e" ? [4, 3] : []);
+        ctx.setLineDash([]); ctx.globalAlpha = 1;
+        // bright recent trail
+        const t0 = Math.max(tStart(), tm - 0.35 * r.Pr);
+        let prev = pos(rule, t0);
+        for (let tt = t0 + 4; tt <= tm; tt += 4) {
+          const p = pos(rule, tt), age = (tm - tt) / (0.35 * r.Pr);
+          ctx.globalAlpha = Math.max(0.15, 1 - age); ctx.strokeStyle = col; ctx.lineWidth = rule === "V5" ? 2.4 : 2;
           ctx.beginPath(); ctx.moveTo(X(prev), Y(prev)); ctx.lineTo(X(p), Y(p)); ctx.stroke(); prev = p;
         }
-        ctx.setLineDash([]); ctx.globalAlpha = 1;
-        // body C with glow
-        const p = pos(r, tm), gl = ctx.createRadialGradient(X(p), Y(p), 0, X(p), Y(p), 16);
+        ctx.globalAlpha = 1;
+        const p = pos(rule, tm), gl = ctx.createRadialGradient(X(p), Y(p), 0, X(p), Y(p), 16);
         gl.addColorStop(0, col); gl.addColorStop(1, "transparent");
         ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(X(p), Y(p), 16, 0, 2 * Math.PI); ctx.fill();
         ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(X(p), Y(p), 3.2, 0, 2 * Math.PI); ctx.fill();
-        ctx.strokeStyle = col; ctx.globalAlpha = 0.35; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(X(p), Y(p)); ctx.stroke(); ctx.globalAlpha = 1;
       }
       const ga = ctx.createRadialGradient(cx, cy, 0, cx, cy, 14); ga.addColorStop(0, "rgba(255,255,255,.9)"); ga.addColorStop(1, "transparent");
       ctx.fillStyle = ga; ctx.beginPath(); ctx.arc(cx, cy, 14, 0, 2 * Math.PI); ctx.fill();
       ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(cx, cy, 4.5, 0, 2 * Math.PI); ctx.fill();
     }
 
-    // cumulative advance since the first periastron (official per-interval values)
-    const cum = (r: Run) => { let a = 0; const out: number[] = []; r.peri.forEach((tp, k) => { if (k > 0 && tp <= tm) { a += r.prec[k - 1]; out.push(a); } }); return out; };
-
+    // the latest completed revolution of each rule (its measured turn)
+    function lastTurn(rule: Rule) {
+      const n = periUpTo(rule, tm).length; if (n < 2) return null;
+      return run()[rule].prec[(n - 2) % 2];
+    }
     function drawDial() {
       const { ctx, w, h } = fit(dial);
       ctx.clearRect(0, 0, w, h);
-      // effective magnifier: never push a needle past ±80° of the dial
-      const maxCum = Math.max(...RULES.map((rl) => { const r = run()[rl]; let a = 0, mx = 0; r.prec.forEach((p) => { a += p; mx = Math.max(mx, Math.abs(a)); }); return mx; }), 1e-6);
-      const m = Math.min(Number(mag.value), (80 * Math.PI) / 180 / maxCum), cx = w / 2, cy = h - 18, R = Math.min(w / 2 - 14, h - 32);
-      // scale: ±45° of the dial = ±45°/m real
+      const maxTurn = Math.max(...RULES.flatMap((rl) => run()[rl].prec.map(Math.abs)), 1e-6);
+      const m = Math.min(Number(mag.value), (80 * Math.PI) / 180 / maxTurn), cx = w / 2, cy = h - 18, R = Math.min(w / 2 - 14, h - 32);
       ctx.strokeStyle = COL.grid; ctx.lineWidth = 1;
       ctx.beginPath(); ctx.arc(cx, cy, R, Math.PI, 2 * Math.PI); ctx.stroke();
       ctx.fillStyle = COL.dim; ctx.font = "10px system-ui"; ctx.textAlign = "center";
@@ -184,47 +234,45 @@ const L = {
         ctx.beginPath(); ctx.moveTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1); ctx.lineTo(cx + Math.cos(a) * R, cy + Math.sin(a) * R); ctx.stroke();
         if (deg % 45 === 0 && Math.abs(deg) < 90) ctx.fillText((deg > 0 ? "+" : deg < 0 ? "−" : "") + num(Math.abs(deg / m), 1) + "°", cx + Math.cos(a) * (R + 10) * 0.92, cy + Math.sin(a) * (R + 10) * 0.92 + 3);
       }
-      ctx.fillText(L.sk ? "smer 1. periastra" : "1st periastron", cx, cy + 14);
-      const needle = (ang: number, col: string, dash: boolean, lw: number, len: number) => {
-        const a = -Math.PI / 2 - Math.max(-Math.PI / 2, Math.min(Math.PI / 2, ang * m));
+      ctx.fillText(L.sk ? "smer predošlého periastra" : "previous periastron", cx, cy + 14);
+      const needle = (angle: number, col: string, dash: boolean, lw: number) => {
+        const a = -Math.PI / 2 - Math.max(-Math.PI / 2, Math.min(Math.PI / 2, angle * m));
         ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.setLineDash(dash ? [5, 4] : []);
-        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(a) * len, cy + Math.sin(a) * len); ctx.stroke(); ctx.setLineDash([]);
-        return a;
+        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(a) * (R - 4), cy + Math.sin(a) * (R - 4)); ctx.stroke(); ctx.setLineDash([]);
       };
-      needle(0, COL.dim, false, 1, R);
-      const c5 = cum(run().V5), c4 = cum(run().V4e);
-      // older periastra faint, latest bold
-      c5.forEach((a, i) => needle(a, COL.V5, false, i === c5.length - 1 ? 2.6 : 1.2, R - 4));
-      c4.forEach((a, i) => needle(a, COL.V4e, true, i === c4.length - 1 ? 2.2 : 1.1, R - 4));
-      const k = Math.min(c5.length, c4.length);
-      if (k > 0) {
-        const a5 = -Math.PI / 2 - c5[k - 1] * m, a4 = -Math.PI / 2 - c4[k - 1] * m;
+      needle(0, COL.dim, false, 1);
+      const a5 = lastTurn("V5"), a4 = lastTurn("V4e");
+      if (a5 !== null) needle(a5, COL.V5, false, 2.6);
+      if (a4 !== null) needle(a4, COL.V4e, true, 2.2);
+      if (a5 !== null && a4 !== null) {
+        const b5 = -Math.PI / 2 - a5 * m, b4 = -Math.PI / 2 - a4 * m;
         ctx.strokeStyle = "#ffffff"; ctx.globalAlpha = 0.85; ctx.lineWidth = 3;
-        ctx.beginPath(); ctx.arc(cx, cy, R * 0.45, Math.min(a5, a4), Math.max(a5, a4)); ctx.stroke(); ctx.globalAlpha = 1;
+        ctx.beginPath(); ctx.arc(cx, cy, R * 0.45, Math.min(b5, b4), Math.max(b5, b4)); ctx.stroke(); ctx.globalAlpha = 1;
         ctx.fillStyle = "#fff"; ctx.font = "600 12px system-ui";
-        const mid = (a5 + a4) / 2; ctx.fillText("D", cx + Math.cos(mid) * R * 0.33, cy + Math.sin(mid) * R * 0.33 + 4);
+        const mid = (b5 + b4) / 2; ctx.fillText("D", cx + Math.cos(mid) * R * 0.33, cy + Math.sin(mid) * R * 0.33 + 4);
       }
       ctx.textAlign = "start"; magv.textContent = "×" + num(m, m < 10 ? 1 : 0);
     }
 
     function updateReadout() {
-      const r5 = run().V5, r4 = run().V4e;
-      const n = (r: Run) => r.peri.filter((tp) => tp <= tm).length;
-      const row = (rule: "V5" | "V4e") => {
+      const n = (rule: Rule) => periUpTo(rule, tm).length;
+      const row = (rule: Rule) => {
         const r = run()[rule];
         const vals = r.prec.map((p, i) => (r.peri[i + 1] <= tm ? `<b>${signed(p, 4)}</b>` : "<span class=dim>…</span>")).join(" · ");
-        return `<tr><td><i class="${rule === "V5" ? "gold" : "blue"}"></i>${rule}</td><td>${n(r)} / 3</td><td>${vals}</td></tr>`;
+        return `<tr><td><i class="${rule === "V5" ? "gold" : "blue"}"></i>${rule}</td><td>${n(rule)}</td><td>${vals}</td></tr>`;
       };
-      const k = Math.min(n(r5), n(r4)) - 1;
+      const r5 = run().V5, r4 = run().V4e, k = Math.min(r5.peri.filter((p) => p <= tm).length, r4.peri.filter((p) => p <= tm).length) - 1;
       const Ds = r5.prec.map((p, i) => p - r4.prec[i]).slice(0, Math.max(0, k));
       const dline = Ds.length
         ? Ds.map((d, i) => `${L.rev} ${i + 1}: <b>${signed(d, 4)}</b> rad (${num((d * 180) / Math.PI, 2)}°)`).join("<br>") +
           (Ds.length === 2 ? `<br>${L.mean}: <b class="big">${num(seal.Dmid[g], 4)}</b> rad` : "")
         : `<span class=dim>${L.waiting}</span>`;
+      const rose = (rule: Rule) => { const l = periUpTo(rule, tm); return l.length ? ((l[l.length - 1].a - l[0].a) * 180) / Math.PI : 0; };
       readout.innerHTML = `<div class="ptitle">${L.turn} (rad)</div>
         <table><tr class=dim><td></td><td>${L.peri}</td><td>${L.rev} 1 · ${L.rev} 2</td></tr>${row("V5")}${row("V4e")}</table>
-        <div class="ptitle d">${L.diff}</div><div>${dline}</div>`;
-      clock.textContent = `${L.time} ${num(tm, 0)} / ${num(tEnd(), 0)} · g = ${num(Number(g), 1)}`;
+        <div class="ptitle d">${L.diff}</div><div>${dline}</div>
+        <div class="ptitle d">${L.rosette}</div><div>V5 <b>${signed(rose("V5"), 1)}°</b> · V4e <b>${signed(rose("V4e"), 1)}°</b></div>`;
+      clock.textContent = `${L.time} ${num(tm, 0)} · g = ${num(Number(g), 1)}`;
     }
 
     // series chart (SVG)
@@ -238,7 +286,6 @@ const L = {
       for (const y of [0, 0.05, 0.1, 0.15]) { el("line", { x1: 60, x2: 620, y1: gy(y), y2: gy(y), stroke: COL.grid, "stroke-dasharray": "2 4" }); el("text", { x: 52, y: gy(y) + 4, "text-anchor": "end", fill: COL.dim, "font-size": 11 }, chart, num(y, 2)); }
       el("text", { x: 620, y: 292, "text-anchor": "end", fill: COL.dim, "font-size": 11 }, chart, L.g);
       el("text", { x: 14, y: 18, fill: COL.dim, "font-size": 11 }, chart, "D (rad)");
-      // prediction band
       const b = seal.band, gm = 1.65;
       el("path", { d: `M${gx(0)},${gy(0)} L${gx(gm)},${gy(seal.ref * gm * (1 + b))} L${gx(gm)},${gy(seal.ref * gm * (1 - b))} Z`, fill: "rgba(145,231,247,.13)" });
       el("line", { x1: gx(0), y1: gy(0), x2: gx(gm), y2: gy(seal.ref * gm), stroke: "#91e7f7", "stroke-dasharray": "6 4", "stroke-width": 1.3 });
@@ -267,7 +314,6 @@ const L = {
         grp.addEventListener("click", pick);
         grp.addEventListener("keydown", (ev) => { if ((ev as KeyboardEvent).key === "Enter" || (ev as KeyboardEvent).key === " ") { ev.preventDefault(); pick(); } });
       }
-      // legend
       el("circle", { cx: 80, cy: 74, r: 4, fill: "#fff" }); el("text", { x: 92, y: 78, fill: COL.text, "font-size": 11 }, chart, L.single);
       el("circle", { cx: 80, cy: 96, r: 6, fill: COL.V5 }); el("text", { x: 92, y: 100, fill: COL.text, "font-size": 11 }, chart, L.mean);
     }
@@ -277,40 +323,51 @@ const L = {
       drawOrbits(); drawDial(); updateReadout();
       const key = g + ":" + run().V5.peri.filter((p) => p <= tm).length + ":" + run().V4e.peri.filter((p) => p <= tm).length;
       if (key !== lastChartKey) { lastChartKey = key; drawChart(); }
-      scrub.value = String(Math.round(((tm - run().V5.t0) / (tEnd() - run().V5.t0)) * 1000));
+      scrub.value = String(Math.round(((tm - tStart()) / (tEnd() - tStart())) * 1000));
     }
-    function setPlaying(p: boolean) { playing = p; playBtn.textContent = (p ? "❚❚ " : "▶ ") + (p ? L.pause : L.play); if (p) { last = performance.now(); requestAnimationFrame(tick); } }
+    function setPlaying(p: boolean) {
+      playing = p; clearTimeout(restartTimer);
+      playBtn.innerHTML = p ? "❚❚&nbsp; " + L.pause : "▶&nbsp; " + L.play;
+      root.classList.toggle("is-playing", p);
+      if (p) { last = performance.now(); requestAnimationFrame(tick); }
+    }
     function setG(key: string) {
-      g = key; tm = run().V5.t0;
+      g = key; tm = tStart();
       root.querySelectorAll<HTMLButtonElement>("[data-g]").forEach((b) => b.classList.toggle("on", b.dataset.g === key));
       lastChartKey = ""; render();
     }
     function tick(now: number) {
       if (!playing) return;
       const dtReal = Math.min(0.05, (now - last) / 1000); last = now;
-      tm += dtReal * Number(speed.value) * (run().V5.Pr / 7); // one radial period ≈ 7 s at 1×
+      tm += dtReal * Number(speed.value) * (run().V5.Pr / 7);   // one radial period ≈ 7 s at 1×
       if (tm >= tEnd()) {
-        tm = tEnd();
-        if (series.checked) { const ks = Object.keys(seal.runs).sort(); const i = ks.indexOf(g); render(); if (i < ks.length - 1) { setTimeout(() => { setG(ks[i + 1]); if (playing) { last = performance.now(); requestAnimationFrame(tick); } }, 1600); return; } }
-        render(); setPlaying(false); return;
+        tm = tEnd(); render();
+        // the rosette is complete: pause a moment, then start again (next coupling if the series is on)
+        restartTimer = window.setTimeout(() => {
+          if (!playing) return;
+          if (series.checked) { const ks = Object.keys(seal.runs).sort(); setG(ks[(ks.indexOf(g) + 1) % ks.length]); } else { tm = tStart(); render(); }
+          last = performance.now(); requestAnimationFrame(tick);
+        }, 2500);
+        return;
       }
       render(); requestAnimationFrame(tick);
     }
 
-    playBtn.addEventListener("click", () => { if (!playing && tm >= tEnd()) { if (series.checked) setG(Object.keys(seal.runs).sort()[0]); else tm = run().V5.t0; } setPlaying(!playing); });
-    q<HTMLButtonElement>(".restart").addEventListener("click", () => { tm = run().V5.t0; lastChartKey = ""; render(); });
-    scrub.addEventListener("input", () => { const r = run().V5; tm = r.t0 + (Number(scrub.value) / 1000) * (tEnd() - r.t0); render(); });
+    const toggle = () => { if (!playing && tm >= tEnd()) tm = tStart(); setPlaying(!playing); };
+    playBtn.addEventListener("click", toggle);
+    bigPlay.addEventListener("click", toggle);
+    q<HTMLButtonElement>(".restart").addEventListener("click", () => { tm = tStart(); lastChartKey = ""; render(); });
+    scrub.addEventListener("input", () => { tm = tStart() + (Number(scrub.value) / 1000) * (tEnd() - tStart()); render(); });
     root.querySelectorAll<HTMLButtonElement>("[data-g]").forEach((b) => b.addEventListener("click", () => setG(b.dataset.g!)));
     for (const c of [mag, trails]) c.addEventListener("input", render);
     new ResizeObserver(() => render()).observe(cv);
-    // start when scrolled into view (unless reduced motion)
-    // optional deep link to a moment: ?sealg=1.5&sealt=2400
+    // optional deep link to a moment: ?sealg=1.5&sealt=2400 (opens paused there)
     const qs = new URLSearchParams(location.search);
     if (seal.runs[qs.get("sealg") || ""]) g = qs.get("sealg")!;
-    tm = Math.min(tEnd(), Math.max(run().V5.t0, Number(qs.get("sealt")) || run().V5.t0));
+    tm = Math.min(tEnd(), Math.max(tStart(), Number(qs.get("sealt")) || tStart()));
     root.querySelectorAll<HTMLButtonElement>("[data-g]").forEach((b) => b.classList.toggle("on", b.dataset.g === g));
     render();
-    if (!reduce && !qs.get("sealt")) new IntersectionObserver((es, ob) => { if (es.some((e) => e.isIntersecting)) { ob.disconnect(); setPlaying(true); } }, { threshold: 0.35 }).observe(cv);
+    if (!qs.get("sealt")) setPlaying(true);   // autoplay on visit (owner's request; pausable)
   }
 </script>
 
@@ -337,9 +394,21 @@ const L = {
 .legend i.white{background:#fff;width:8px;height:8px;border-radius:50%}
 .controls{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:16px}
 .controls.second{margin-top:10px;gap:18px}
+.main{position:relative}
+.bigplay{position:absolute;inset:0;margin:auto;width:96px;height:96px;border-radius:50%;border:0;cursor:pointer;z-index:2;
+  background:radial-gradient(circle at 35% 30%,#ffd9a0,#ffba67 55%,#e88f2c);color:#061522;font-size:34px;
+  box-shadow:0 0 0 10px rgba(255,186,103,.18),0 12px 40px rgba(255,160,70,.45);animation:pulse 1.8s ease-in-out infinite}
+.bigplay span{margin-left:6px}
+.seal.is-playing .bigplay{display:none}
+@keyframes pulse{50%{box-shadow:0 0 0 22px rgba(255,186,103,.06),0 12px 40px rgba(255,160,70,.55)}}
+@media(prefers-reduced-motion:reduce){.bigplay{animation:none}}
+.loopnote{font-size:13px;color:#b6d4dc;line-height:1.55;margin:10px 0 0;max-width:640px}
 .controls button,.speed{background:#0d2b3a;color:#daedf1;border:1px solid #2b5466;border-radius:999px;padding:7px 15px;font:inherit;cursor:pointer}
 .controls button:hover{border-color:#91e7f7}
-.play{min-width:130px;font-weight:600}
+.controls .play{min-width:170px;font-weight:700;font-size:16px;padding:11px 24px;border:0;color:#061522;
+  background:linear-gradient(135deg,#ffd9a0,#ffba67 50%,#f09a3e);box-shadow:0 6px 24px rgba(255,170,80,.4)}
+.controls .play:hover{filter:brightness(1.06)}
+.seal:not(.is-playing) .controls .play{animation:pulse 1.8s ease-in-out infinite}
 .scrub{flex:1;min-width:160px;accent-color:#ffba67}
 .clock{font-variant-numeric:tabular-nums;color:#b6d4dc;min-width:190px}
 .gsel{display:flex;align-items:center;gap:6px}
