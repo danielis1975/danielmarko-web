@@ -3,7 +3,8 @@ import { localizePath, type Lang } from "../i18n";
 import type { Project } from "../data/projects";
 import KelvinFoam from "./KelvinFoam.astro";
 import { profiles } from "../dqc/observations.json";
-import OrbitSeal from "./OrbitSeal.astro";
+import OrbitArt from "./OrbitArt.astro";
+import ParticleArt from "./ParticleArt.astro";
 interface Props { lang: Lang; project: Project }
 const {lang,project}=Astro.props;
 const sk=lang==="sk";
@@ -65,6 +66,7 @@ const modes=[
     <h2>{t("A kam dopadne jediná častica?","Where will one particle land?")}</h2>
     <p>{t("Keď som uvidel pruhy, napísal som ","When I saw the fringes, I wrote ")}<a href="https://www.facebook.com/share/p/19ykLcK6S7/">{t("„Vesmír JE Matrix!“","“The universe IS the Matrix!”")}</a> {t("Dnes by som k tomu pridal otáznik. Pruhy ukázali, že v automate sa vlny dokážu skladať. Oveľa ťažšie je vysvetliť jeden jediný zásah.","Today I would add a question mark. The bands showed that waves could interfere in the automaton. A single detection is a much harder question.")}</p>
     <p>{t("Ak by každý krok vesmíru určoval ten predošlý, prečo vieme často predpovedať len pravdepodobnosť? Možno dokážeme pokus pripraviť zakaždým rovnako iba po hranicu našej presnosti. Aj potom treba vysvetliť, prečo sa po mnohých zásahoch body rozložia práve tak, ako predpovedá kvantová fyzika. To je jedna z otvorených otázok DQC.","If every step of the universe follows from the previous one, why can we so often predict only probabilities? Perhaps our ability to repeat an experiment extends only as far as our instruments can resolve. Even then, we need to explain why so many individual hits build up the precise distribution predicted by quantum physics. That question remains open in DQC.")}</p>
+    <ParticleArt lang={lang}/>
   </section>
   <section class="night" id="orbit">
     <div class="spread orbitspread">
@@ -74,7 +76,8 @@ const modes=[
         <p>{t("Pri najväčšom priblížení dvoch telies si predstavte čiaru medzi ich stredmi. Do ďalšieho priblíženia sa môže trochu pootočiť. Tomuto stáčaniu sa dá priradiť presný uhol.","Imagine drawing a line between the centres of two bodies at their closest approach. By the time they come close again, the line may have turned through a small, measurable angle.")}</p>
         <p>{t("V jednom modeli sme nechali cez steny buniek pôsobiť aj pole posunu, ktoré mení prenos medzi susedmi. V druhom sme ho vypli. Ešte pred otvorením výsledkov sme zapísali predpoveď rozdielu v stáčaní a hranice prijateľnej zhody. Odtiaľ slovo pečať.","In one version a shift field acts across cell walls, changing how neighbouring cells exchange values. In the other we switched it off. Before looking at the results we recorded the predicted difference in turning and the range we would accept. That is the seal in the title.")}</p>
       </div>
-      <OrbitSeal lang={lang}/>
+      <OrbitArt lang={lang}/>
+      <p class="artnote">{t("Ilustrácia, nie meranie: priestor je pena buniek a čas beží po tikoch. Planéta skáče z bunky do bunky, rozsvietené bunky a farebná stopa ukazujú plynúci čas, krúžky sú pulzy jej hodín a pri hviezde tikajú pomalšie. Svetlé lúče ukazujú smer najväčšieho priblíženia, ktorý sa po každom obehu pootočí (tu zveličene). ","Illustration, not measurement: space is a foam of cells and time runs in ticks. The planet jumps from cell to cell; the lit cells and the coloured wake show time passing, and the rings are pulses of its clock, ticking more slowly near the star. The light rays show the direction of closest approach, which turns after every revolution (exaggerated here). ")}<a href={localizePath("/dqc/seal",lang)}>{t("Skutočné dáta: šesť zapečatených dráh, uhlomer a séria →","The real data: six sealed orbits, protractor and series →")}</a></p>
     </div>
   </section>
   <section class="reading">
@@ -104,6 +107,7 @@ article{font-size:clamp(17px,1.3vw,20px);line-height:1.72;color:#18313d}
 .hero{padding-top:42px}
 .orbitspread{grid-template-columns:minmax(0,1fr);gap:28px}
 .orbitspread>div:first-child{max-width:760px}
+.artnote{font-size:15px;line-height:1.65;color:#b6d4dc;max-width:860px;margin:-6px 0 0}
 .reading{max-width:730px;margin:auto;padding:clamp(50px,7vw,110px) 24px}
 h1,h2,strong{font-family:var(--font-display);font-weight:500;letter-spacing:-.038em;line-height:1.07;text-wrap:balance}
 h1{font-size:clamp(49px,5.3vw,86px);color:white}

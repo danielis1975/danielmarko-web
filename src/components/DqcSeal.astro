@@ -1,0 +1,33 @@
+---
+// Subpage /dqc/seal: the technical, data-driven view of the six sealed Periastron Seal orbits.
+import { localizePath, type Lang } from "../i18n";
+import { projects } from "../data/projects";
+import OrbitSeal from "./OrbitSeal.astro";
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const sk = lang === "sk";
+const t = (a: string, b: string) => (sk ? a : b);
+const seal = projects.find((p) => p.slug === "dqc")!.links[0];
+---
+<section class="night">
+  <div class="wrap">
+    <a href={localizePath("/dqc", lang) + "#orbit"}>← DQC</a>
+    <p class="kicker">{t("Pečať periastra · technická vizualizácia", "The Periastron Seal · technical view")}</p>
+    <h1>{t("Šesť zapečatených dráh", "Six sealed orbits")}</h1>
+    <p class="lead">{t(
+      "Toto sú skutočné dáta zo zapečateného behu z 10. decembra 2026: relatívna poloha telesa C voči telesu A pri troch silách väzby g, vždy s poľom posunu (V5) a bez neho (V4e). Lúče označujú periastrá, uhlomer zväčšuje ich pootočenie a graf dole skladá z jednotlivých obehov rozdiel D, ktorý sa porovnáva s vopred zapečatenou predpoveďou 0,111·g ± 15 %.",
+      "These are the actual data from the sealed run of 10 December 2026: the position of body C relative to body A at three coupling strengths g, each with the shift field (V5) and without it (V4e). Rays mark the periastra, the protractor magnifies how they turn, and the chart below assembles the difference D from single revolutions and compares it with the sealed prediction 0.111·g ± 15%.")}</p>
+    <OrbitSeal lang={lang} />
+    <p class="note">{t("Preprint, kód a surové výsledky: ", "Preprint, code and raw results: ")}<a href={seal.url}>{seal.label} ↗</a></p>
+  </div>
+</section>
+<style>
+.night{background:radial-gradient(ellipse at 70% 30%,#103548,#061522 69%);color:#daedf1}
+.wrap{max-width:1230px;margin:auto;padding:42px 6% 90px;display:grid;grid-template-columns:minmax(0,1fr)}
+.wrap>a,.note a{color:#91e7f7;text-decoration:underline;text-underline-offset:4px;font-size:15px}
+.kicker{font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:#91e7f7;margin:42px 0 18px}
+h1{font-family:var(--font-display);font-weight:500;letter-spacing:-.038em;line-height:1.07;font-size:clamp(40px,4.6vw,72px);color:#fff}
+.lead{max-width:760px;font-size:clamp(17px,1.3vw,20px);line-height:1.72;margin:22px 0 34px}
+.note{margin-top:28px;font-size:15px}
+@media(max-width:800px){.wrap{padding-inline:24px}}
+</style>

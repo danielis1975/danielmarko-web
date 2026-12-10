@@ -118,6 +118,15 @@ const L = {
       ctx.clearRect(0, 0, w, h);
       const R = 23, s = Math.min(w, h) / (2 * R), cx = w / 2, cy = h / 2;
       const X = (p: XY) => cx + p[0] * s, Y = (p: XY) => cy - p[1] * s;
+      // faint foam backdrop: the orbit lives on a cell lattice
+      ctx.strokeStyle = "rgba(40,69,87,.55)"; ctx.lineWidth = 0.8; ctx.beginPath();
+      const hs = 1.15, sq = Math.sqrt(3);
+      for (let q = -16; q <= 16; q++) for (let rr = -14; rr <= 14; rr++) {
+        const hx = hs * sq * (q + rr / 2), hy = hs * 1.5 * rr;
+        if (Math.abs(hx) > R || Math.abs(hy) > R) continue;
+        for (let i = 0; i <= 6; i++) { const a = (Math.PI / 3) * i + Math.PI / 6, p: XY = [hx + hs * Math.cos(a), hy + hs * Math.sin(a)]; i ? ctx.lineTo(X(p), Y(p)) : ctx.moveTo(X(p), Y(p)); }
+      }
+      ctx.stroke();
       ctx.lineWidth = 1; ctx.setLineDash([2, 5]); ctx.strokeStyle = COL.grid;
       for (const rr of [5, 10, 15, 20]) { ctx.beginPath(); ctx.arc(cx, cy, rr * s, 0, 2 * Math.PI); ctx.stroke(); }
       ctx.setLineDash([]); ctx.beginPath(); ctx.moveTo(cx - R * s, cy); ctx.lineTo(cx + R * s, cy); ctx.moveTo(cx, cy - R * s); ctx.lineTo(cx, cy + R * s); ctx.stroke();
