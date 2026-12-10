@@ -1,0 +1,29 @@
+---
+// Small linked thumbnails of DQC axiom schematics (DQC story header, home page).
+import { localizePath, type Lang } from "../i18n";
+import { axioms } from "../dqc/axioms";
+import "../styles/axiom-sch.css";
+interface Props { lang: Lang; pick?: string[] }
+const { lang, pick = ["1", "3", "4", "6", "7", "9", "10", "11"] } = Astro.props;
+const { ST, AX } = axioms(lang);
+const href = localizePath("/dqc/axioms", lang);
+---
+<ul class="thumbs">
+  {AX.filter((a) => pick.includes(a.n)).map((a) => (
+    <li class={a.st}><a href={href + "#a" + a.n} title={ST[a.st]}>
+      <svg viewBox="0 0 210 120" class="sch" role="img" aria-label={a.title} set:html={a.svg} />
+      <span><b>{a.n}</b>{a.title}</span>
+    </a></li>
+  ))}
+</ul>
+<style>
+.thumbs{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media(max-width:760px){.thumbs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+li{min-width:0;border-radius:14px;border:1px solid rgba(145,231,247,.22);border-top:3px solid #3fcad3;background:#0a1d2b;transition:transform .2s,border-color .2s}
+li.part{border-top-color:#ffba67}li.hyp{border-top-color:#b08cff}li.open{border-top-color:#9fb0b6}
+li:hover{transform:translateY(-3px);border-color:rgba(145,231,247,.55)}
+.thumbs a{display:block;color:#daedf1;text-decoration:none;padding:6px 6px 10px}
+svg{width:100%;display:block}
+span{display:block;font-size:12.5px;line-height:1.35;padding:4px 6px 0}
+.thumbs b{color:#91e7f7;margin-right:6px}
+</style>

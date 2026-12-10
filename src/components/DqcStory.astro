@@ -6,6 +6,7 @@ import { profiles } from "../dqc/observations.json";
 import OrbitArt from "./OrbitArt.astro";
 import SimBox from "./SimBox.astro";
 import ParticleArt from "./ParticleArt.astro";
+import AxiomThumbs from "./AxiomThumbs.astro";
 interface Props { lang: Lang; project: Project }
 const {lang,project}=Astro.props;
 const sk=lang==="sk";
@@ -29,9 +30,19 @@ const modes=[
         <p>{t("Predstavte si, že vesmír počíta iba s celými číslami. Jedna bunka má desať nedeliteľných jednotiek energie a chce ich spravodlivo rozdeliť medzi troch susedov. Každému dá tri.","Imagine a universe that counts only in whole numbers. One cell has ten indivisible units of energy to share equally among three neighbours. Each gets three.")}</p>
         <p>{t("Jeden token zostane. Kde je práve teraz? A čo spôsobí v ďalšom okamihu?","One token is left over. Where is it right now? And what will it do in the next instant?")}</p>
         <p class="keyd"><strong>{t("Relativitu som do modelu neprogramoval. Dal som bunkám len hodiny, mierku a pravidlo výmeny so susedmi. Stáčanie dráhy si našli samy.","I did not program relativity into the model. I gave the cells only clocks, a scale and a rule for exchanging with their neighbours. They found the turning of the orbit by themselves.")}</strong> <a href="#orbit">{t("Ako →","How →")}</a></p>
-        <a class="jump" href="#slits">{t("Od pruhov k obežnej dráhe","From fringes to an orbit")} ↓</a>
+        <nav class="hnav">
+          <a class="pill gold" href={localizePath("/dqc/seal",lang)}>{t("Pečať periastra","The Periastron Seal")} →</a>
+          <a class="pill" href={localizePath("/dqc/axioms",lang)}>{t("Axiómy DQC","DQC axioms")} →</a>
+          <a class="pill" href={seal.url}>Preprint (DOI) ↗</a>
+          <a class="jump" href="#slits">{t("Od pruhov k obežnej dráhe","From fringes to an orbit")} ↓</a>
+        </nav>
       </div>
       <KelvinFoam lang={lang}/>
+    </div>
+    <div class="axstrip">
+      <p class="kicker">{t("Axiómy v schémach · kliknite pre vysvetlenie","The axioms in diagrams · click for the explanation")}</p>
+      <AxiomThumbs lang={lang}/>
+      <a href={localizePath("/dqc/axioms",lang)}>{t("Všetkých 14 axióm a ich stav","All 14 axioms and their status")} →</a>
     </div>
   </section>
   <section class="reading">
@@ -139,6 +150,12 @@ a{text-decoration:underline;text-underline-offset:4px}
 a:hover{opacity:.78}
 .hero a{font-size:15px}
 .jump{display:inline-block;margin:12px 0}
+.hnav{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:8px}
+.hero .pill{display:inline-block;padding:8px 16px;border-radius:999px;border:1px solid rgba(145,231,247,.45);color:#e9fbff;text-decoration:none;font-weight:600;font-size:14px}
+.hero .pill.gold{background:#ffba67;border-color:#ffba67;color:#1b1206}
+.axstrip{max-width:1230px;margin:auto;padding:0 6% clamp(40px,5vw,70px)}
+.axstrip>a{display:inline-block;margin-top:14px;font-size:15px}
+@media(max-width:800px){.axstrip{padding-inline:24px}}
 figcaption{font-size:14px;color:#b6d4dc;line-height:1.6;margin-top:18px}
 figure{min-width:0}
 svg{width:100%}

@@ -1,0 +1,30 @@
+/* schematic styles */
+.sch .g rect,.sch .g polygon{fill:rgba(110,205,232,.08);stroke:#3f8ea6;stroke-width:1.2}
+.sch .g line{stroke:#3f8ea6;stroke-width:1.2}
+.sch .g rect.c{fill:rgba(255,186,103,.25);stroke:#ffba67}
+.sch .tx text{font:600 13px system-ui;fill:#e6f6fa;text-anchor:middle}
+.sch .sm{font:500 10.5px system-ui;fill:#9cc4cf}
+.sch .sm.hi{fill:#ffba67;font-weight:700}
+.sch .ar,.sch .ar2{stroke:#91e7f7;stroke-width:2;fill:none;marker-end:url(#none)}
+.sch .ar2{stroke:#ffba67}
+.sch .hi2{stroke:#ffba67}
+.sch .g1{fill:rgba(110,205,232,.12);stroke:#3f8ea6}
+.sch .tok{fill:#91e7f7}
+.sch .tok.last{fill:#ffba67}
+.sch .clk{fill:none;stroke:#9cc4cf;stroke-width:1.6}
+.sch .hand{stroke:#91e7f7;stroke-width:2.4}
+.sch .mass{fill:#ffba67}
+.sch .body{fill:#e9fbff}
+.sch .knot{fill:none;stroke:#ffba67;stroke-width:2}
+.sch .wave{fill:none;stroke:#91e7f7;stroke-width:2}
+.sch .cellA{fill:rgba(255,186,103,.2);stroke:#ffba67;stroke-width:1.6}
+.sch .cellB{fill:rgba(176,140,255,.2);stroke:#b08cff;stroke-width:1.6}
+.sch .cone{fill:rgba(176,140,255,.1);stroke:#b08cff;stroke-width:1.2}
+.sch .seed{fill:#ffba67}
+.sch .tk{fill:#c5aaff}
+.sch .plane{stroke-width:1.2}
+.sch .p0{fill:rgba(255,186,103,.18);stroke:#ffba67}
+.sch .p1{fill:rgba(176,140,255,.18);stroke:#b08cff}
+.sch .p2{fill:rgba(110,205,232,.18);stroke:#91e7f7}
+.sch .hit{fill:#ffba67}
+.sch .link{fill:none;stroke:#c5aaff;stroke-width:2;stroke-dasharray:4 3}
