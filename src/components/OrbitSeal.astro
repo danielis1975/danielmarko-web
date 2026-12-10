@@ -1,0 +1,348 @@
+---
+// Interactive animation of the six sealed Periastron Seal orbits (data: src/dqc/observations.json → seal,
+// exported by scripts/dqc_seal_export.py from the sealed run JSONs).
+import type { Lang } from "../i18n";
+import { seal } from "../dqc/observations.json";
+interface Props { lang: Lang }
+const sk = Astro.props.lang === "sk";
+const t = (a: string, b: string) => (sk ? a : b);
+const L = {
+  sk,
+  time: t("čas", "time"),
+  peri: t("periastron", "periastron"),
+  turn: t("stočenie za obeh", "turn per revolution"),
+  diff: t("rozdiel D = V5 − V4e", "difference D = V5 − V4e"),
+  waiting: t("čaká sa na 2. periastron…", "waiting for the 2nd periastron…"),
+  rev: t("obeh", "rev."),
+  g: t("väzba g", "coupling g"),
+  pred: t("predpoveď 0,111·g ± 15 %", "prediction 0.111·g ± 15%"),
+  fit: t("fit D₁g + D₂g²", "fit D₁g + D₂g²"),
+  mean: t("stred dvoch obehov", "mean of two revolutions"),
+  single: t("jednotlivý obeh", "single revolution"),
+  play: t("Spustiť", "Play"),
+  pause: t("Pozastaviť", "Pause"),
+};
+---
+<div class="seal" data-seal>
+  <script type="application/json" data-seal-data set:html={JSON.stringify({ seal, L })} />
+  <div class="stage">
+    <figure class="main">
+      <canvas class="orbits" aria-label={t("Animované relatívne dráhy telesa C okolo telesa A pri oboch pravidlách", "Animated relative orbits of body C around body A under both rules")}></canvas>
+      <div class="legend">
+        <span><i class="gold"></i>V5 · {t("s poľom posunu", "with shift field")}</span>
+        <span><i class="blue"></i>V4e · {t("bez neho", "without it")}</span>
+        <span><i class="white"></i>{t("teleso A", "body A")}</span>
+      </div>
+    </figure>
+    <div class="side">
+      <div class="panel">
+        <div class="ptitle">{t("Uhlomer periastra", "Periastron protractor")} <span class="magv">×10</span></div>
+        <canvas class="dial" aria-label={t("Uhlomer: smer každého periastra voči prvému, zväčšený", "Protractor: direction of each periastron relative to the first, magnified")}></canvas>
+        <label class="row">{t("Zväčšenie uhla", "Angle magnifier")}<input class="mag" type="range" min="1" max="20" value="10" /></label>
+      </div>
+      <div class="panel readout" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button class="play" type="button">▶ {L.play}</button>
+    <button class="restart" type="button" aria-label={t("Od začiatku", "Restart")}>⟲</button>
+    <input class="scrub" type="range" min="0" max="1000" value="0" aria-label={t("Čas behu", "Run time")} />
+    <span class="clock"></span>
+  </div>
+  <div class="controls second">
+    <div class="gsel" role="group" aria-label={L.g}>
+      <span>{L.g}</span>
+      <button type="button" data-g="0.5">0,5</button>
+      <button type="button" data-g="1.0" class="on">1</button>
+      <button type="button" data-g="1.5">1,5</button>
+    </div>
+    <label class="row">{t("Rýchlosť", "Speed")}
+      <select class="speed"><option value="0.5">0,5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select>
+    </label>
+    <label class="row"><input class="trails" type="checkbox" checked />{t("Celé stopy", "Full trails")}</label>
+    <label class="row"><input class="series" type="checkbox" />{t("Prehrať celú sériu", "Play the whole series")}</label>
+  </div>
+
+  <figure class="panel serieswrap">
+    <div class="ptitle">{t("Séria: rozdiel D pri troch väzbách", "Series: the difference D at three couplings")}</div>
+    <svg class="chart" viewBox="0 0 640 300" role="img" aria-label={t("Graf rozdielu stočenia D v závislosti od väzby g s predpoveďou a fitom", "Chart of the turn difference D against coupling g, with prediction and fit")}></svg>
+    <figcaption>
+      {t("Pás = vopred zapečatená predpoveď 0,111·g ± 15 %. Malé body = jednotlivé obehy, veľké = ich stred. Zlatá krivka = fit D₁g + D₂g², kde D₁ = 0,1142 ± 0,0065. Body pri vybranej väzbe sa dokreslia, keď animácia prejde príslušným periastrom. Kliknutím na stĺpec prepnete väzbu.",
+         "Band = sealed prediction 0.111·g ± 15%. Small dots = single revolutions, large = their mean. Gold curve = fit D₁g + D₂g² with D₁ = 0.1142 ± 0.0065. Dots at the selected coupling appear as the animation passes each periastron. Click a column to switch coupling.")}
+    </figcaption>
+  </figure>
+</div>
+
+<script>
+  type XY = [number, number];
+  type Run = { t0: number; dt: number; xy: XY[]; peri: number[]; prec: number[]; Pr: number };
+  type Seal = { runs: Record<string, Record<"V5" | "V4e", Run>>; D1: number; D1err: number; D2: number; ref: number; band: number; Dmid: Record<string, number>; sigmaMid: number };
+  const COL = { V5: "#ffba67", V4e: "#83eafe", A: "#ffffff", grid: "#284557", dim: "#6f8f99", text: "#daedf1" };
+  const RULES = ["V5", "V4e"] as const;
+
+  for (const root of document.querySelectorAll<HTMLElement>("[data-seal]")) {
+    const { seal, L } = JSON.parse(root.querySelector("[data-seal-data]")!.textContent!) as { seal: Seal; L: Record<string, any> };
+    const q = <T extends Element>(s: string) => root.querySelector<T>(s)!;
+    const cv = q<HTMLCanvasElement>(".orbits"), dial = q<HTMLCanvasElement>(".dial");
+    const scrub = q<HTMLInputElement>(".scrub"), clock = q<HTMLElement>(".clock"), readout = q<HTMLElement>(".readout");
+    const playBtn = q<HTMLButtonElement>(".play"), mag = q<HTMLInputElement>(".mag"), magv = q<HTMLElement>(".magv");
+    const speed = q<HTMLSelectElement>(".speed"), trails = q<HTMLInputElement>(".trails"), series = q<HTMLInputElement>(".series");
+    const chart = q<SVGSVGElement>(".chart");
+    const num = (x: number, d = 3) => { const s = x.toFixed(d); return L.sk ? s.replace(".", ",") : s; };
+    const signed = (x: number, d = 3) => (x >= 0 ? "+" : "−") + num(Math.abs(x), d);
+
+    let g = "1.0", tm = 0, playing = false, last = 0;
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const run = () => seal.runs[g];
+    const tEnd = () => { const r = run().V5; return r.t0 + r.dt * (r.xy.length - 1); };
+
+    // Catmull–Rom interpolation of the 25-unit samples
+    function pos(r: Run, time: number): XY {
+      const u = Math.max(0, Math.min(r.xy.length - 1.0001, (time - r.t0) / r.dt));
+      const i = Math.floor(u), f = u - i, P = (k: number) => r.xy[Math.max(0, Math.min(r.xy.length - 1, k))];
+      const p0 = P(i - 1), p1 = P(i), p2 = P(i + 1), p3 = P(i + 2);
+      const c = (a: number, b: number, c2: number, d: number) => 0.5 * (2 * b + (-a + c2) * f + (2 * a - 5 * b + 4 * c2 - d) * f * f + (-a + 3 * b - 3 * c2 + d) * f * f * f);
+      return [c(p0[0], p1[0], p2[0], p3[0]), c(p0[1], p1[1], p2[1], p3[1])];
+    }
+    const periAngle = (r: Run, k: number) => { const [x, y] = pos(r, r.peri[k]); return Math.atan2(y, x); };
+
+    function fit(c: HTMLCanvasElement) {
+      const w = c.clientWidth, h = c.clientHeight, d = devicePixelRatio || 1;
+      if (c.width !== Math.round(w * d) || c.height !== Math.round(h * d)) { c.width = Math.round(w * d); c.height = Math.round(h * d); }
+      const ctx = c.getContext("2d")!; ctx.setTransform(d, 0, 0, d, 0, 0); return { ctx, w, h };
+    }
+
+    function drawOrbits() {
+      const { ctx, w, h } = fit(cv);
+      ctx.clearRect(0, 0, w, h);
+      const R = 23, s = Math.min(w, h) / (2 * R), cx = w / 2, cy = h / 2;
+      const X = (p: XY) => cx + p[0] * s, Y = (p: XY) => cy - p[1] * s;
+      ctx.lineWidth = 1; ctx.setLineDash([2, 5]); ctx.strokeStyle = COL.grid;
+      for (const rr of [5, 10, 15, 20]) { ctx.beginPath(); ctx.arc(cx, cy, rr * s, 0, 2 * Math.PI); ctx.stroke(); }
+      ctx.setLineDash([]); ctx.beginPath(); ctx.moveTo(cx - R * s, cy); ctx.lineTo(cx + R * s, cy); ctx.moveTo(cx, cy - R * s); ctx.lineTo(cx, cy + R * s); ctx.stroke();
+      ctx.fillStyle = COL.dim; ctx.font = "11px system-ui"; ctx.fillText("20", cx + 20 * s + 3, cy - 3);
+
+      for (const rule of RULES) {
+        const r = run()[rule], col = COL[rule], Pr = r.Pr;
+        // periastron rays: line between the centres at each closest approach
+        r.peri.forEach((tp, k) => {
+          if (tp > tm) return;
+          const a = periAngle(r, k), len = 22.4;
+          ctx.strokeStyle = col; ctx.globalAlpha = 0.85; ctx.lineWidth = 1.4; ctx.setLineDash(rule === "V4e" ? [5, 4] : []);
+          ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(a) * len * s, cy - Math.sin(a) * len * s); ctx.stroke();
+          ctx.setLineDash([]); ctx.globalAlpha = 1; ctx.fillStyle = col; ctx.font = "600 12px system-ui";
+          const lr = rule === "V5" ? 23.4 : 21.2;
+          ctx.fillText(String(k + 1), cx + Math.cos(a) * lr * s - 4, cy - Math.sin(a) * lr * s + 4);
+        });
+        // trail
+        const t0 = trails.checked ? r.t0 : Math.max(r.t0, tm - 0.35 * Pr), step = 4;
+        let prev = pos(r, t0);
+        for (let tt = t0 + step; tt <= tm; tt += step) {
+          const p = pos(r, tt), age = (tm - tt) / Pr;
+          ctx.globalAlpha = Math.max(0.12, 1 - age * 0.9); ctx.strokeStyle = col; ctx.lineWidth = rule === "V5" ? 2 : 1.6;
+          ctx.setLineDash(rule === "V4e" ? [4, 3] : []);
+          ctx.beginPath(); ctx.moveTo(X(prev), Y(prev)); ctx.lineTo(X(p), Y(p)); ctx.stroke(); prev = p;
+        }
+        ctx.setLineDash([]); ctx.globalAlpha = 1;
+        // body C with glow
+        const p = pos(r, tm), gl = ctx.createRadialGradient(X(p), Y(p), 0, X(p), Y(p), 16);
+        gl.addColorStop(0, col); gl.addColorStop(1, "transparent");
+        ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(X(p), Y(p), 16, 0, 2 * Math.PI); ctx.fill();
+        ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(X(p), Y(p), 3.2, 0, 2 * Math.PI); ctx.fill();
+        ctx.strokeStyle = col; ctx.globalAlpha = 0.35; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(X(p), Y(p)); ctx.stroke(); ctx.globalAlpha = 1;
+      }
+      const ga = ctx.createRadialGradient(cx, cy, 0, cx, cy, 14); ga.addColorStop(0, "rgba(255,255,255,.9)"); ga.addColorStop(1, "transparent");
+      ctx.fillStyle = ga; ctx.beginPath(); ctx.arc(cx, cy, 14, 0, 2 * Math.PI); ctx.fill();
+      ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(cx, cy, 4.5, 0, 2 * Math.PI); ctx.fill();
+    }
+
+    // cumulative advance since the first periastron (official per-interval values)
+    const cum = (r: Run) => { let a = 0; const out: number[] = []; r.peri.forEach((tp, k) => { if (k > 0 && tp <= tm) { a += r.prec[k - 1]; out.push(a); } }); return out; };
+
+    function drawDial() {
+      const { ctx, w, h } = fit(dial);
+      ctx.clearRect(0, 0, w, h);
+      // effective magnifier: never push a needle past ±80° of the dial
+      const maxCum = Math.max(...RULES.map((rl) => { const r = run()[rl]; let a = 0, mx = 0; r.prec.forEach((p) => { a += p; mx = Math.max(mx, Math.abs(a)); }); return mx; }), 1e-6);
+      const m = Math.min(Number(mag.value), (80 * Math.PI) / 180 / maxCum), cx = w / 2, cy = h - 18, R = Math.min(w / 2 - 14, h - 32);
+      // scale: ±45° of the dial = ±45°/m real
+      ctx.strokeStyle = COL.grid; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.arc(cx, cy, R, Math.PI, 2 * Math.PI); ctx.stroke();
+      ctx.fillStyle = COL.dim; ctx.font = "10px system-ui"; ctx.textAlign = "center";
+      for (let deg = -90; deg <= 90; deg += 15) {
+        const a = -Math.PI / 2 - (deg * Math.PI) / 180, r1 = deg % 45 === 0 ? R - 9 : R - 5;
+        ctx.beginPath(); ctx.moveTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1); ctx.lineTo(cx + Math.cos(a) * R, cy + Math.sin(a) * R); ctx.stroke();
+        if (deg % 45 === 0 && Math.abs(deg) < 90) ctx.fillText((deg > 0 ? "+" : deg < 0 ? "−" : "") + num(Math.abs(deg / m), 1) + "°", cx + Math.cos(a) * (R + 10) * 0.92, cy + Math.sin(a) * (R + 10) * 0.92 + 3);
+      }
+      ctx.fillText(L.sk ? "smer 1. periastra" : "1st periastron", cx, cy + 14);
+      const needle = (ang: number, col: string, dash: boolean, lw: number, len: number) => {
+        const a = -Math.PI / 2 - Math.max(-Math.PI / 2, Math.min(Math.PI / 2, ang * m));
+        ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.setLineDash(dash ? [5, 4] : []);
+        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(a) * len, cy + Math.sin(a) * len); ctx.stroke(); ctx.setLineDash([]);
+        return a;
+      };
+      needle(0, COL.dim, false, 1, R);
+      const c5 = cum(run().V5), c4 = cum(run().V4e);
+      // older periastra faint, latest bold
+      c5.forEach((a, i) => needle(a, COL.V5, false, i === c5.length - 1 ? 2.6 : 1.2, R - 4));
+      c4.forEach((a, i) => needle(a, COL.V4e, true, i === c4.length - 1 ? 2.2 : 1.1, R - 4));
+      const k = Math.min(c5.length, c4.length);
+      if (k > 0) {
+        const a5 = -Math.PI / 2 - c5[k - 1] * m, a4 = -Math.PI / 2 - c4[k - 1] * m;
+        ctx.strokeStyle = "#ffffff"; ctx.globalAlpha = 0.85; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(cx, cy, R * 0.45, Math.min(a5, a4), Math.max(a5, a4)); ctx.stroke(); ctx.globalAlpha = 1;
+        ctx.fillStyle = "#fff"; ctx.font = "600 12px system-ui";
+        const mid = (a5 + a4) / 2; ctx.fillText("D", cx + Math.cos(mid) * R * 0.33, cy + Math.sin(mid) * R * 0.33 + 4);
+      }
+      ctx.textAlign = "start"; magv.textContent = "×" + num(m, m < 10 ? 1 : 0);
+    }
+
+    function updateReadout() {
+      const r5 = run().V5, r4 = run().V4e;
+      const n = (r: Run) => r.peri.filter((tp) => tp <= tm).length;
+      const row = (rule: "V5" | "V4e") => {
+        const r = run()[rule];
+        const vals = r.prec.map((p, i) => (r.peri[i + 1] <= tm ? `<b>${signed(p, 4)}</b>` : "<span class=dim>…</span>")).join(" · ");
+        return `<tr><td><i class="${rule === "V5" ? "gold" : "blue"}"></i>${rule}</td><td>${n(r)} / 3</td><td>${vals}</td></tr>`;
+      };
+      const k = Math.min(n(r5), n(r4)) - 1;
+      const Ds = r5.prec.map((p, i) => p - r4.prec[i]).slice(0, Math.max(0, k));
+      const dline = Ds.length
+        ? Ds.map((d, i) => `${L.rev} ${i + 1}: <b>${signed(d, 4)}</b> rad (${num((d * 180) / Math.PI, 2)}°)`).join("<br>") +
+          (Ds.length === 2 ? `<br>${L.mean}: <b class="big">${num(seal.Dmid[g], 4)}</b> rad` : "")
+        : `<span class=dim>${L.waiting}</span>`;
+      readout.innerHTML = `<div class="ptitle">${L.turn} (rad)</div>
+        <table><tr class=dim><td></td><td>${L.peri}</td><td>${L.rev} 1 · ${L.rev} 2</td></tr>${row("V5")}${row("V4e")}</table>
+        <div class="ptitle d">${L.diff}</div><div>${dline}</div>`;
+      clock.textContent = `${L.time} ${num(tm, 0)} / ${num(tEnd(), 0)} · g = ${num(Number(g), 1)}`;
+    }
+
+    // series chart (SVG)
+    const NS = "http://www.w3.org/2000/svg";
+    function el(tag: string, attrs: Record<string, any>, parent: Element = chart, text?: string) {
+      const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, String(attrs[k])); if (text) e.textContent = text; parent.appendChild(e); return e;
+    }
+    const gx = (x: number) => 60 + (x / 1.7) * 560, gy = (y: number) => 270 - (y / 0.19) * 250;
+    function drawChart() {
+      chart.innerHTML = "";
+      for (const y of [0, 0.05, 0.1, 0.15]) { el("line", { x1: 60, x2: 620, y1: gy(y), y2: gy(y), stroke: COL.grid, "stroke-dasharray": "2 4" }); el("text", { x: 52, y: gy(y) + 4, "text-anchor": "end", fill: COL.dim, "font-size": 11 }, chart, num(y, 2)); }
+      el("text", { x: 620, y: 292, "text-anchor": "end", fill: COL.dim, "font-size": 11 }, chart, L.g);
+      el("text", { x: 14, y: 18, fill: COL.dim, "font-size": 11 }, chart, "D (rad)");
+      // prediction band
+      const b = seal.band, gm = 1.65;
+      el("path", { d: `M${gx(0)},${gy(0)} L${gx(gm)},${gy(seal.ref * gm * (1 + b))} L${gx(gm)},${gy(seal.ref * gm * (1 - b))} Z`, fill: "rgba(145,231,247,.13)" });
+      el("line", { x1: gx(0), y1: gy(0), x2: gx(gm), y2: gy(seal.ref * gm), stroke: "#91e7f7", "stroke-dasharray": "6 4", "stroke-width": 1.3 });
+      let d = ""; for (let x = 0; x <= gm + 1e-9; x += 0.05) d += (x ? "L" : "M") + gx(x) + "," + gy(seal.D1 * x + seal.D2 * x * x);
+      el("path", { d, fill: "none", stroke: COL.V5, "stroke-width": 2 });
+      el("text", { x: gx(gm) - 4, y: gy(seal.ref * gm * (1 + b)) - 8, "text-anchor": "end", fill: "#91e7f7", "font-size": 11 }, chart, L.pred);
+      el("text", { x: gx(0.08), y: gy(0.172), fill: COL.V5, "font-size": 11 }, chart, `${L.fit}: D₁ = ${num(seal.D1, 4)} ± ${num(seal.D1err, 4)}`);
+      for (const key of Object.keys(seal.runs)) {
+        const x = Number(key), sel = key === g, r5 = seal.runs[key].V5, r4 = seal.runs[key].V4e;
+        const grp = el("g", { class: "gcol", tabindex: 0, role: "button", "aria-label": `g = ${num(x, 1)}` });
+        el("rect", { x: gx(x) - 26, y: 20, width: 52, height: 252, fill: sel ? "rgba(255,186,103,.08)" : "transparent", stroke: sel ? "rgba(255,186,103,.35)" : "none", rx: 8 }, grp);
+        el("text", { x: gx(x), y: 288, "text-anchor": "middle", fill: sel ? COL.V5 : COL.dim, "font-size": 12, "font-weight": sel ? 700 : 400 }, grp, num(x, 1));
+        const Ds = r5.prec.map((p, i) => p - r4.prec[i]);
+        let shown = 0;
+        Ds.forEach((v, i) => {
+          const vis = !sel || (r5.peri[i + 1] <= tm && r4.peri[i + 1] <= tm);
+          if (vis) shown++;
+          el("circle", { cx: gx(x) + (i ? 9 : -9), cy: gy(v), r: 4, fill: vis ? "#fff" : "none", stroke: vis ? "#fff" : "rgba(255,255,255,.2)", opacity: sel ? 1 : 0.55 }, grp);
+        });
+        if (shown === 2) {
+          const m = seal.Dmid[key], e = seal.sigmaMid;
+          el("line", { x1: gx(x), x2: gx(x), y1: gy(m - e), y2: gy(m + e), stroke: COL.V5, "stroke-width": 2 }, grp);
+          el("circle", { cx: gx(x), cy: gy(m), r: 6.5, fill: COL.V5, stroke: "#061522", "stroke-width": 2 }, grp);
+        }
+        const pick = () => setG(key);
+        grp.addEventListener("click", pick);
+        grp.addEventListener("keydown", (ev) => { if ((ev as KeyboardEvent).key === "Enter" || (ev as KeyboardEvent).key === " ") { ev.preventDefault(); pick(); } });
+      }
+      // legend
+      el("circle", { cx: 80, cy: 74, r: 4, fill: "#fff" }); el("text", { x: 92, y: 78, fill: COL.text, "font-size": 11 }, chart, L.single);
+      el("circle", { cx: 80, cy: 96, r: 6, fill: COL.V5 }); el("text", { x: 92, y: 100, fill: COL.text, "font-size": 11 }, chart, L.mean);
+    }
+
+    let lastChartKey = "";
+    function render() {
+      drawOrbits(); drawDial(); updateReadout();
+      const key = g + ":" + run().V5.peri.filter((p) => p <= tm).length + ":" + run().V4e.peri.filter((p) => p <= tm).length;
+      if (key !== lastChartKey) { lastChartKey = key; drawChart(); }
+      scrub.value = String(Math.round(((tm - run().V5.t0) / (tEnd() - run().V5.t0)) * 1000));
+    }
+    function setPlaying(p: boolean) { playing = p; playBtn.textContent = (p ? "❚❚ " : "▶ ") + (p ? L.pause : L.play); if (p) { last = performance.now(); requestAnimationFrame(tick); } }
+    function setG(key: string) {
+      g = key; tm = run().V5.t0;
+      root.querySelectorAll<HTMLButtonElement>("[data-g]").forEach((b) => b.classList.toggle("on", b.dataset.g === key));
+      lastChartKey = ""; render();
+    }
+    function tick(now: number) {
+      if (!playing) return;
+      const dtReal = Math.min(0.05, (now - last) / 1000); last = now;
+      tm += dtReal * Number(speed.value) * (run().V5.Pr / 7); // one radial period ≈ 7 s at 1×
+      if (tm >= tEnd()) {
+        tm = tEnd();
+        if (series.checked) { const ks = Object.keys(seal.runs).sort(); const i = ks.indexOf(g); render(); if (i < ks.length - 1) { setTimeout(() => { setG(ks[i + 1]); if (playing) { last = performance.now(); requestAnimationFrame(tick); } }, 1600); return; } }
+        render(); setPlaying(false); return;
+      }
+      render(); requestAnimationFrame(tick);
+    }
+
+    playBtn.addEventListener("click", () => { if (!playing && tm >= tEnd()) { if (series.checked) setG(Object.keys(seal.runs).sort()[0]); else tm = run().V5.t0; } setPlaying(!playing); });
+    q<HTMLButtonElement>(".restart").addEventListener("click", () => { tm = run().V5.t0; lastChartKey = ""; render(); });
+    scrub.addEventListener("input", () => { const r = run().V5; tm = r.t0 + (Number(scrub.value) / 1000) * (tEnd() - r.t0); render(); });
+    root.querySelectorAll<HTMLButtonElement>("[data-g]").forEach((b) => b.addEventListener("click", () => setG(b.dataset.g!)));
+    for (const c of [mag, trails]) c.addEventListener("input", render);
+    new ResizeObserver(() => render()).observe(cv);
+    // start when scrolled into view (unless reduced motion)
+    // optional deep link to a moment: ?sealg=1.5&sealt=2400
+    const qs = new URLSearchParams(location.search);
+    if (seal.runs[qs.get("sealg") || ""]) g = qs.get("sealg")!;
+    tm = Math.min(tEnd(), Math.max(run().V5.t0, Number(qs.get("sealt")) || run().V5.t0));
+    root.querySelectorAll<HTMLButtonElement>("[data-g]").forEach((b) => b.classList.toggle("on", b.dataset.g === g));
+    render();
+    if (!reduce && !qs.get("sealt")) new IntersectionObserver((es, ob) => { if (es.some((e) => e.isIntersecting)) { ob.disconnect(); setPlaying(true); } }, { threshold: 0.35 }).observe(cv);
+  }
+</script>
+
+<style>
+.seal{grid-column:1/-1;min-width:0;max-width:100%;color:#daedf1;font-size:14px;line-height:1.5}
+.stage{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:20px;align-items:start}
+.main{margin:0;min-width:0}
+.orbits{width:100%;aspect-ratio:1;display:block;max-height:620px}
+.side{display:grid;gap:14px;min-width:0}
+.panel{border:1px solid #1f4152;border-radius:14px;background:rgba(6,21,34,.55);padding:14px 16px;min-width:0}
+.ptitle{font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:#91e7f7;margin-bottom:8px;display:flex;justify-content:space-between}
+.ptitle.d{margin-top:12px}
+.magv{color:#ffba67}
+.dial{width:100%;aspect-ratio:2/1.15;display:block}
+.readout :global(table){width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.readout :global(td){padding:3px 14px 3px 0;vertical-align:top;white-space:nowrap}
+.readout :global(.dim){color:#6f8f99}
+.readout :global(b){color:#fff;font-weight:600}
+.readout :global(.big){font-size:20px;color:#ffba67}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:13px;color:#b6d4dc;margin-top:8px}
+.legend i,.readout :global(i){display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:7px;border-radius:2px}
+.seal :global(i.gold){background:#ffba67}
+.seal :global(i.blue){background:repeating-linear-gradient(90deg,#83eafe 0 5px,transparent 5px 8px)}
+.legend i.white{background:#fff;width:8px;height:8px;border-radius:50%}
+.controls{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:16px}
+.controls.second{margin-top:10px;gap:18px}
+.controls button,.speed{background:#0d2b3a;color:#daedf1;border:1px solid #2b5466;border-radius:999px;padding:7px 15px;font:inherit;cursor:pointer}
+.controls button:hover{border-color:#91e7f7}
+.play{min-width:130px;font-weight:600}
+.scrub{flex:1;min-width:160px;accent-color:#ffba67}
+.clock{font-variant-numeric:tabular-nums;color:#b6d4dc;min-width:190px}
+.gsel{display:flex;align-items:center;gap:6px}
+.gsel span{color:#b6d4dc;margin-right:4px}
+.gsel button.on{background:#ffba67;color:#061522;border-color:#ffba67;font-weight:700}
+.row{display:flex;align-items:center;gap:8px;color:#b6d4dc}
+.row input[type=range]{flex:1;accent-color:#ffba67}
+.row input[type=checkbox]{accent-color:#ffba67}
+.serieswrap{margin:18px 0 0}
+.chart{width:100%;display:block}
+.chart :global(.gcol){cursor:pointer;outline:none}
+.chart :global(.gcol:focus-visible rect){stroke:#91e7f7}
+.serieswrap figcaption{font-size:13px;color:#b6d4dc;margin-top:8px}
+@media(max-width:860px){.stage{grid-template-columns:minmax(0,1fr)}.clock{min-width:0}.scrub{min-width:0;flex-basis:100%;order:3}}
+</style>
