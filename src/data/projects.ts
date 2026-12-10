@@ -13,7 +13,7 @@ import haiAtlas from "../assets/projects/hai-atlas.webp";
 import haiSaturation from "../assets/projects/hai-saturation.webp";
 import haiGeometry from "../assets/projects/hai-geometry.webp";
 import haiRsa from "../assets/projects/hai-rsa.webp";
-import dqcImg from "../assets/projects/dqc.webp";
+import dqcImg from "../assets/projects/dqc-orbit.png";
 import dqc2 from "../assets/projects/dqc-2.webp";
 import dqc3 from "../assets/projects/dqc-3.webp";
 import dqc4 from "../assets/projects/dqc-4.webp";
@@ -293,7 +293,7 @@ export const projects: Project[] = [
     accent: "#4f46e5",
     image: dqcImg,
     imageAlt:
-      "DQC — deterministic Bohmian trajectories through a double slit on an integer substrate",
+      "DQC — illustration: a planet orbits a star on a foam of cells; its orbit slowly turns",
     gallery: [dqc2, dqc3, dqc4],
     glyph: "⚛",
     links: [
