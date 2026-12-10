@@ -93,6 +93,8 @@ const modes=[
     <nav aria-label={t("Preprinty a ďalšie čítanie","Preprints and further reading")}>
       <a href={seal.url}>{t("Pečať periastra · preprint a dáta","The Periastron Seal · preprint and data")} ↗</a>
       <a href={early.url}>{t("Skoršie pokusy s kvantovými javmi · v4","Earlier quantum experiments · v4")} ↗</a>
+      <a href={localizePath("/dqc/axioms",lang)}>{t("Axiómy DQC v schémach: čo je zavedené a čo je hypotéza","DQC axioms in diagrams: what is implemented and what is hypothesis")} →</a>
+      <a href={localizePath("/dqc/seal",lang)}>{t("Pečať periastra: úvod, Newton a Einstein, dáta a rozeta","The Periastron Seal: introduction, Newton and Einstein, data and rosette")} →</a>
       {project.features?.map(f=><a href={localizePath(f.href,lang)}>{f[lang].eyebrow} →</a>)}
     </nav>
     <details><summary>{t("Technické výsledky staršieho preprintu v4","Technical results from the earlier v4 preprint")}</summary>

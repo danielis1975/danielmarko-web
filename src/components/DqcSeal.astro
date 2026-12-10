@@ -1,8 +1,10 @@
 ---
-// Subpage /dqc/seal: the technical, data-driven view of the six sealed Periastron Seal orbits.
+// Subpage /dqc/seal: a plain-language introduction (what a periastron is, which relativistic effects the
+// model contains, what was tested and what is new) followed by the data-driven view of the six sealed orbits.
 import { localizePath, type Lang } from "../i18n";
 import { projects } from "../data/projects";
 import OrbitSeal from "./OrbitSeal.astro";
+import NewtonEinstein from "./NewtonEinstein.astro";
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const sk = lang === "sk";
@@ -12,22 +14,159 @@ const seal = projects.find((p) => p.slug === "dqc")!.links[0];
 <section class="night">
   <div class="wrap">
     <a href={localizePath("/dqc", lang) + "#orbit"}>← DQC</a>
-    <p class="kicker">{t("Pečať periastra · technická vizualizácia", "The Periastron Seal · technical view")}</p>
-    <h1>{t("Šesť zapečatených dráh", "Six sealed orbits")}</h1>
+    <p class="kicker">{t("Pečať periastra · 10. december 2026", "The Periastron Seal · 10 December 2026")}</p>
+    <h1>{t("Prečo sa dráha stáča a čo sme overili", "Why an orbit turns, and what we tested")}</h1>
     <p class="lead">{t(
-      "Toto sú skutočné dáta zo zapečateného behu z 10. decembra 2026: relatívna poloha telesa C voči telesu A pri troch silách väzby g, vždy s poľom posunu (V5) a bez neho (V4e). Lúče označujú periastrá, uhlomer zväčšuje ich pootočenie a graf dole skladá z jednotlivých obehov rozdiel D, ktorý sa porovnáva s vopred zapečatenou predpoveďou 0,111·g ± 15 %.",
-      "These are the actual data from the sealed run of 10 December 2026: the position of body C relative to body A at three coupling strengths g, each with the shift field (V5) and without it (V4e). Rays mark the periastra, the protractor magnifies how they turn, and the chart below assembles the difference D from single revolutions and compares it with the sealed prediction 0.111·g ± 15%.")}</p>
+      "Najprv krátky úvod pre každého: čo je periastron, ktoré javy z teórie relativity sú v našom modeli, čo sme presne skúšali a čo z toho plynie. Pod úvodom sú skutočné dáta všetkých šiestich zapečatených dráh.",
+      "First a short introduction for everyone: what a periastron is, which effects of relativity our model contains, what exactly we tested and what follows from it. Below it are the actual data of all six sealed orbits.")}</p>
+    <a class="jump" href="#data">{t("Rovno k dátam a rozete ↓", "Straight to the data and the rosette ↓")}</a>
+  </div>
+</section>
+
+<section class="paper">
+  <div class="read">
+    <h2>{t("1 · Čo je periastron", "1 · What a periastron is")}</h2>
+    <div class="fig">
+      <svg viewBox="0 0 580 300" role="img" aria-label={t("Elipsa okolo hviezdy s vyznačeným periastrom a apoastrom; ďalšia elipsa je pootočená o uhol Δφ", "An ellipse around a star with periastron and apastron marked; the next ellipse is turned by an angle Δφ")}>
+        <g transform="translate(240 150)">
+          <ellipse cx="60" cy="0" rx="170" ry="118" fill="none" stroke="#0f6670" stroke-width="2.2"/>
+          <ellipse cx="60" cy="0" rx="170" ry="118" fill="none" stroke="#e08a2c" stroke-width="1.6" stroke-dasharray="6 5" transform="rotate(-16)"/>
+          <circle r="11" fill="#ffba67"/><circle r="20" fill="#ffba67" opacity=".22"/>
+          <circle cx="-110" cy="0" r="6" fill="#0f6670"/>
+          <line x1="0" y1="0" x2="-110" y2="0" stroke="#0f6670" stroke-width="1.4"/>
+          <line x1="0" y1="0" x2={-110 * Math.cos(0.279)} y2={110 * Math.sin(0.279)} stroke="#e08a2c" stroke-width="1.4" stroke-dasharray="4 3"/>
+          <path d={`M -70 0 A 70 70 0 0 0 ${-70 * Math.cos(0.279)} ${70 * Math.sin(0.279)}`} fill="none" stroke="#18313d" stroke-width="1.6"/>
+          <text x="-122" y="5" text-anchor="end" class="lab">{t("periastron", "periastron")}</text>
+          <text x="-84" y="34" class="lab">Δφ</text>
+          <circle cx="230" cy="0" r="5" fill="#0f6670"/>
+          <text x="240" y="5" class="lab dim">{t("apoastron", "apastron")}</text>
+          <text x="0" y="40" text-anchor="middle" class="lab dim">{t("hviezda", "star")}</text>
+        </g>
+      </svg>
+      <p class="cap">{t("Plná elipsa = jeden obeh. Prerušovaná = ďalší obeh, pootočený o uhol Δφ (čítaj „delta fí“). Na obrázku je pootočenie zveličené.", "Solid ellipse = one revolution. Dashed = the next one, turned by the angle Δφ (read “delta phi”). The turn is exaggerated in the picture.")}</p>
+    </div>
+    <p>{t(
+      "Planéta neobieha hviezdu po kružnici, ale po elipse. Bod, v ktorom je k hviezde najbližšie, sa volá periastron (pri Slnku perihélium). Najvzdialenejší bod je apoastron.",
+      "A planet does not circle its star; it moves on an ellipse. The point where it comes closest is the periastron (perihelion for the Sun). The farthest point is the apastron.")}</p>
+    <p>{t(
+      "Keby existovali len dve telesá a Newtonov zákon príťažlivosti, elipsa by sa nikdy nepohla. Planéta by sa do toho istého periastra vracala navždy. V skutočnosti sa periastron po každom obehu o kúsok posunie a dráha za tisíce obehov nakreslí rozetu. Tomu sa hovorí stáčanie periastra.",
+      "If there were only two bodies and Newton's law of attraction, the ellipse would never move. The planet would return to the same periastron forever. In reality the periastron shifts a little with every revolution, and over thousands of revolutions the orbit draws a rosette. This is called periastron advance.")}</p>
+
+    <h2>{t("2 · Prečo sa dráha stáča", "2 · Why the orbit turns")}</h2>
+    <p>{t(
+      "Najväčšiu časť stáčania spôsobujú iné planéty, ktoré do dráhy jemne ťahajú. Pri Merkúre však v 19. storočí zvýšil malý zvyšok. Urbain Le Verrier v roku 1859 zistil, že perihélium Merkúra sa stáča o 43 oblúkových sekúnd za storočie viac, než dokázali vysvetliť všetky známe planéty. Hľadala sa dokonca neviditeľná planéta Vulkán.",
+      "Most of the turning comes from other planets gently tugging on the orbit. For Mercury, however, a small remainder was left over in the 19th century. In 1859 Urbain Le Verrier found that Mercury's perihelion advanced by 43 arcseconds per century more than all the known planets could explain. Astronomers even searched for an invisible planet, Vulcan.")}</p>
+    <p>{t(
+      "Vysvetlenie priniesol Albert Einstein v roku 1915. Podľa všeobecnej teórie relativity hmota mení okolo seba čas a priestor a práve to dráhu stáča. Vyšlo mu presne 43″ za storočie. Bol to prvý veľký úspech teórie. Dnes rovnaký jav meriame oveľa silnejší: dvojitý pulzar PSR B1913+16, dve neutrónové hviezdy, stáča svoj periastron o 4,2° za rok.",
+      "Albert Einstein supplied the explanation in 1915. According to general relativity, matter changes time and space around it, and that is what turns the orbit. He obtained exactly 43″ per century. It was the theory's first great success. Today we measure the same effect much stronger: the binary pulsar PSR B1913+16, two neutron stars, advances its periastron by 4.2° per year.")}</p>
+    <div class="formula">
+      <div class="eq">Δφ = (2 + 2γ − β)/3 · 6πGM / (c²a(1 − e²))</div>
+      <p>{t(
+        "Pootočenie za jeden obeh. Δφ (delta fí) je uhol pootočenia, G gravitačná konštanta, M hmotnosť hviezdy, c rýchlosť svetla, a polovica dlhšej osi elipsy, e jej výstrednosť. Grécke γ (gama) hovorí, koľko priestoru „natiahne“ jednotka hmoty, β (beta), ako sa účinky hmoty sčítavajú. V Einsteinovej teórii sú obe rovné 1 a zlomok vpredu je 1.",
+        "Turn per revolution. Δφ (delta phi) is the turn angle, G the gravitational constant, M the star's mass, c the speed of light, a the semi-major axis and e the eccentricity. The Greek γ (gamma) says how much space a unit of mass “stretches”, β (beta) how the effects of mass add up. In Einstein's theory both equal 1 and the fraction in front is 1.")}</p>
+    </div>
+
+    <p>{t("Ako vyzerá rozdiel medzi Newtonovým a Einsteinovým svetom na troch javoch:", "What the difference between Newton's and Einstein's world looks like for three effects:")}</p>
+    <NewtonEinstein lang={lang} />
+
+    <h2>{t("3 · Ktoré javy sú v našom modeli", "3 · Which effects our model contains")}</h2>
+    <p>{t(
+      "DQC je svet z celých čísel v bunkách peny. Každý krok je presná výmena čísel medzi susedmi, ktorá sa dá pustiť späť bit po bite. V tomto svete sme nechali vzniknúť tri javy, ktoré Einsteinova teória spája so stáčaním dráh:",
+      "DQC is a world of whole numbers in the cells of a foam. Every step is an exact exchange of numbers between neighbours that can be run backwards bit by bit. In this world we let three effects arise that Einstein's theory links to the turning of orbits:")}</p>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>{t("Jav", "Effect")}</th><th>{t("Ako ho vysvetľuje teória relativity", "How relativity explains it")}</th><th>{t("Ako je v našom modeli", "How it appears in our model")}</th></tr></thead>
+        <tbody>
+          <tr><td><b>{t("Pomalšie hodiny pri hmote", "Slower clocks near mass")}</b></td>
+            <td>{t("Čas blízko hmoty plynie pomalšie. GPS satelity to musia denne opravovať.", "Time runs more slowly near mass. GPS satellites must correct for it every day.")}</td>
+            <td>{t("Pole v bunke určuje, ako rýchlo tam tikajú hodiny (tempo N).", "A field in each cell sets how fast clocks tick there (rate N).")}</td></tr>
+          <tr><td><b>{t("Natiahnutý priestor", "Stretched space")}</b></td>
+            <td>{t("Pri hmote je aj priestor „väčší“, než by mal byť. Preto sa svetlo pri Slnku ohne dvakrát viac, než by vyšlo zo samotných hodín (Eddington, 1919).", "Near mass, space is also “larger” than it should be. That is why light bends twice as much near the Sun as clocks alone would give (Eddington, 1919).")}</td>
+            <td>{t("To isté pole určuje aj dĺžkovú mierku s = 1/N. Zapečatený test ukázal ohyb svetla 1,966-krát väčší než len s hodinami, oproti očakávaným 2.", "The same field also sets the length scale s = 1/N. A sealed test showed light bending 1.966 times more than with clocks alone, against the expected 2.")}</td></tr>
+          <tr><td><b>{t("Pohyb hmoty strháva priestor", "Moving mass drags space")}</b></td>
+            <td>{t("Teleso v pohybe pôsobí na okolie trochu inak než teleso v pokoji, podobne ako pohybujúci sa náboj vytvára magnetické pole. Žiadna sústava pritom nie je prednostná, nedá sa zistiť, kto sa „naozaj“ hýbe.", "A moving body acts on its surroundings slightly differently from one at rest, much as a moving charge creates a magnetic field. No frame is preferred; there is no way to tell who is “really” moving.")}</td>
+            <td>{t("Pole posunu: tri čísla v každej bunke, ktoré pôsobia cez steny buniek. Pena stojí, a bez posunu by teleso „cítilo“, že sa voči nej hýbe. Posun má túto stopu zmazať.", "The shift field: three numbers per cell acting across cell walls. The foam stands still, and without the shift a body would “feel” that it moves relative to it. The shift is meant to erase that trace.")}</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>{t("4 · Čo sme presne skúšali", "4 · What exactly we tested")}</h2>
+    <p>{t(
+      "Dve telesá sme nechali obiehať v už vytvorenej pene dvakrát: raz s poľom posunu (pravidlo V5) a raz bez neho (V4e). Všetko ostatné bolo rovnaké. Rozdiel stočenia medzi nimi, označený D, ukazuje, koľko k stáčaniu pridáva práve strhávanie priestoru pohybom. Skúšali sme to pri troch silách väzby g, teda pri troch hĺbkach „jamy“ okolo telies.",
+      "We let two bodies orbit in an already formed foam twice: once with the shift field (rule V5) and once without it (V4e). Everything else was identical. The difference in turning between them, called D, shows how much the dragging of space by motion adds to the turn. We tried this at three coupling strengths g, that is, three depths of the “well” around the bodies.")}</p>
+    <p>{t(
+      "Ešte pred behom sme zapísali a zapečatili predpoveď z post-newtonovského rámca (PPN, štandardný jazyk na porovnávanie teórií s teóriou relativity): D₁ (čítaj „dé jedna“, rast D na jednotku väzby) má byť 0,111, s dovolenou odchýlkou ±15 %. Zapečatili sme aj skript, spôsob čítania a dve nesprávne alternatívy, ktoré musia zlyhať.",
+      "Before the run we wrote down and sealed a prediction from the post-Newtonian framework (PPN, the standard language for comparing theories with relativity): D₁ (read “D one”, the growth of D per unit coupling) should be 0.111, with an allowed deviation of ±15%. We also sealed the script, the reading procedure and two wrong alternatives that had to fail.")}</p>
+
+    <h2>{t("5 · Čo vyšlo", "5 · What came out")}</h2>
+    <div class="result">
+      <div><span>{t("Predpoveď", "Prediction")}</span><strong>{t("0,111", "0.111")}</strong><em>{t("pásmo 0,094 – 0,128", "band 0.094 – 0.128")}</em></div>
+      <div><span>{t("Meranie", "Measured")}</span><strong>{t("0,1142", "0.1142")}</strong><em>{t("± 0,0065", "± 0.0065")}</em></div>
+    </div>
+    <p>{t(
+      "Výsledok padol do zapečateného pásma, rovnako ako odhady zo samotného prvého a druhého obehu (0,1071 a 0,1214). Obe nesprávne alternatívy zlyhali výrazne. V samostatnom zapečatenom teste sa dve rozdielne telesá bez posunu správali rozdielne o 4 až 14 %. S posunom ich rozdiel klesol pod 1 %. To je jadro princípu ekvivalencie: všetky telesá padajú rovnako, čo príroda dodržiava na 15 desatinných miest (satelit MICROSCOPE).",
+      "The result fell inside the sealed band, as did the estimates from the first and second revolution alone (0.1071 and 0.1214). Both wrong alternatives failed clearly. In a separate sealed test, two unlike bodies responded differently by 4 to 14% without the shift. With the shift their difference fell below 1%. That is the core of the equivalence principle: all bodies fall alike, which nature obeys to 15 decimal places (the MICROSCOPE satellite).")}</p>
+
+    <h2>{t("6 · V čom je to nové a kde sú hranice", "6 · What is new, and where the limits are")}</h2>
+    <p>{t(
+      "Číslo samo nové nie je, teória relativity ho pozná sto rokov. Nové je, kde vzniklo. Bežné simulácie riešia Einsteinove rovnice približne, s malými zaokrúhleniami v každom kroku. Tu nikto rovnicu relativity nenaprogramoval. Je tu len miestne pravidlo pre celé čísla v bunkách, ktoré nič nestráca a dá sa presne pustiť späť. Z neho vyšiel správny príspevok k stáčaniu dráhy, predpovedaný vopred a zapečatený pred behom.",
+      "The number itself is not new; relativity has known it for a century. What is new is where it arose. Ordinary simulations solve Einstein's equations approximately, with small rounding at every step. Here nobody programmed the equations of relativity. There is only a local rule for whole numbers in cells that loses nothing and can be run exactly backwards. The correct contribution to orbital turning came out of it, predicted in advance and sealed before the run.")}</p>
+    <p>{t(
+      "Pre DQC to znamená, že svet z celých čísel unesie nielen kvantové vlny (dvojštrbina), ale aj jemné javy pohybu v zakrivenom čase a priestore. Je to krok k otázke, či by sa vesmír mohol vyvíjať ako takýto automat.",
+      "For DQC this means that a world of whole numbers can carry not only quantum waves (the double slit) but also the subtle effects of motion in curved time and space. It is a step towards the question of whether the universe could evolve as such an automaton.")}</p>
+    <ul class="limits">
+      <li>{t("Overili sme jednu veličinu, v slabom poli a v konečnej dutine. Člen druhého rádu (zakrivenie závislosti od g) zatiaľ nevieme vysvetliť.", "We tested one quantity, in a weak field and in a finite cavity. The second-order term (the curvature of the dependence on g) remains unexplained.")}</li>
+      <li>{t("Pena má pokojovú sústavu a posun ju na mriežke celkom nezmaže. Takýto model pozorovania v prírode vylučujú. Dnešný model teda nie je opisom nášho vesmíru.", "The foam has a rest frame, and on the lattice the shift does not erase it completely. Observations in nature exclude such a model. Today's model is therefore not a description of our universe.")}</li>
+      <li>{t("Voľné vlny poľa posunu nesú pri vyžarovaní nesprávne znamienko energie a jediný zachovaný počet tokenov energie ešte nie je zavedený. To sú ďalšie kroky.", "Free waves of the shift field carry the wrong energy sign in radiation, and a single conserved count of energy tokens is not yet in place. Those are the next steps.")}</li>
+    </ul>
+  </div>
+</section>
+
+<section class="night" id="data">
+  <div class="wrap">
+    <p class="kicker">{t("Technická vizualizácia", "Technical view")}</p>
+    <h2 class="h2n">{t("Šesť zapečatených dráh", "Six sealed orbits")}</h2>
+    <p class="lead">{t(
+      "Toto sú skutočné dáta zo zapečateného behu: relatívna poloha telesa C voči telesu A pri troch silách väzby g, vždy s poľom posunu (V5) a bez neho (V4e). Lúče označujú periastrá, uhlomer zväčšuje ich pootočenie a graf dole skladá z jednotlivých obehov rozdiel D, ktorý sa porovnáva s vopred zapečatenou predpoveďou 0,111·g ± 15 %.",
+      "These are the actual data from the sealed run: the position of body C relative to body A at three coupling strengths g, each with the shift field (V5) and without it (V4e). Rays mark the periastra, the protractor magnifies how they turn, and the chart below assembles the difference D from single revolutions and compares it with the sealed prediction 0.111·g ± 15%.")}</p>
     <OrbitSeal lang={lang} />
     <p class="note">{t("Preprint, kód a surové výsledky: ", "Preprint, code and raw results: ")}<a href={seal.url}>{seal.label} ↗</a></p>
   </div>
 </section>
 <style>
-.night{background:radial-gradient(ellipse at 70% 30%,#103548,#061522 69%);color:#daedf1}
-.wrap{max-width:1230px;margin:auto;padding:42px 6% 90px;display:grid;grid-template-columns:minmax(0,1fr)}
-.wrap>a,.note a{color:#91e7f7;text-decoration:underline;text-underline-offset:4px;font-size:15px}
+.night{background:radial-gradient(ellipse at 70% 30%,#103548,#061522 69%);color:#daedf1;scroll-margin-top:60px}
+.wrap{max-width:1230px;margin:auto;padding:42px 6% 80px;display:grid;grid-template-columns:minmax(0,1fr)}
+.wrap>a,.note a,.jump{color:#91e7f7;text-decoration:underline;text-underline-offset:4px;font-size:15px;justify-self:start}
 .kicker{font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:#91e7f7;margin:42px 0 18px}
-h1{font-family:var(--font-display);font-weight:500;letter-spacing:-.038em;line-height:1.07;font-size:clamp(40px,4.6vw,72px);color:#fff}
-.lead{max-width:760px;font-size:clamp(17px,1.3vw,20px);line-height:1.72;margin:22px 0 34px}
+h1,.h2n,h2{font-family:var(--font-display);font-weight:500;letter-spacing:-.035em;line-height:1.08;text-wrap:balance}
+h1{font-size:clamp(40px,4.6vw,72px);color:#fff}
+.h2n{font-size:clamp(32px,3.4vw,54px);color:#fff}
+.lead{max-width:760px;font-size:clamp(17px,1.3vw,20px);line-height:1.72;margin:22px 0 28px}
+.jump{margin-top:4px}
 .note{margin-top:28px;font-size:15px}
+.paper{background:#f7f5f0;color:#18313d}
+.read{max-width:760px;margin:auto;padding:clamp(40px,6vw,90px) 24px;font-size:clamp(17px,1.2vw,19px);line-height:1.72}
+.read h2{font-size:clamp(28px,2.8vw,42px);margin:1.8em 0 .6em}
+.read h2:first-child{margin-top:0}
+.read p{margin:1em 0}
+.fig{margin:1.2em 0 1.6em}
+.fig svg{width:100%;max-width:560px;display:block;margin:auto}
+.lab{font:600 14px system-ui;fill:#18313d}
+.lab.dim{fill:#5b7680;font-weight:500}
+.cap{font-size:14px;color:#5b7680;text-align:center;margin:.4em 0 0}
+.formula{border:1px solid #d5dcd9;border-radius:14px;padding:16px 20px;background:#fff;margin:1.4em 0}
+.formula .eq{font:600 clamp(15px,1.6vw,20px)/1.4 ui-monospace,Consolas,monospace;color:#0b5560;overflow-x:auto;white-space:nowrap}
+.formula p{font-size:15px;line-height:1.6;color:#3d565f;margin:.6em 0 0}
+.tablewrap{overflow-x:auto;margin:1.2em 0}
+table{border-collapse:collapse;font-size:15px;line-height:1.55;min-width:620px}
+th{text-align:left;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#157278;padding:8px 12px;border-bottom:2px solid #c9d4d2}
+td{padding:12px;vertical-align:top;border-bottom:1px solid #dde4e2}
+td b{color:#0b5560}
+.result{display:flex;gap:10%;border-block:1px solid #c9d4d2;padding:22px 0;margin:1.2em 0}
+.result span{display:block;font-size:13px;color:#5b7680}
+.result strong{display:block;font-family:var(--font-display);font-weight:500;font-size:clamp(40px,5vw,64px);color:#09656d;line-height:1.1}
+.result em{font-style:normal;font-size:14px;color:#5b7680}
+.limits{margin:1em 0 0;padding-left:1.2em}
+.limits li{margin:.5em 0}
 @media(max-width:800px){.wrap{padding-inline:24px}}
 </style>

@@ -1,0 +1,123 @@
+---
+// Three small side-by-side illustrations: Newton vs Einstein for orbit, light bending and clocks (exaggerated).
+import type { Lang } from "../i18n";
+interface Props { lang: Lang }
+const sk = Astro.props.lang === "sk";
+const t = (a: string, b: string) => (sk ? a : b);
+const panels = [
+  { k: "orbit", title: t("Obežná dráha", "Orbit"), n: t("elipsa sa zatvára, obeh za obehom rovnaká", "the ellipse closes, the same every time"), e: t("periastron sa posúva, vzniká rozeta", "the periastron moves, a rosette forms") },
+  { k: "light", title: t("Ohyb svetla pri hviezde", "Light bending at a star"), n: t("0,87″ pri okraji Slnka", "0.87″ at the Sun's edge"), e: t("1,75″, dvakrát viac (Eddington 1919)", "1.75″, twice as much (Eddington 1919)") },
+  { k: "clock", title: t("Hodiny pri hviezde", "Clocks near a star"), n: t("všetky hodiny tikajú rovnako", "all clocks tick alike"), e: t("hodiny pri hviezde tikajú pomalšie", "the clock near the star ticks more slowly") },
+];
+---
+<div class="ne">
+  {panels.map((p) => (
+    <figure class="nep">
+      <div class="netitle">{p.title}</div>
+      <div class="nepair">
+        <div><canvas data-ne={p.k} data-mode="n"></canvas><b class="nlab">Newton</b><span>{p.n}</span></div>
+        <div><canvas data-ne={p.k} data-mode="e"></canvas><b class="elab">Einstein</b><span>{p.e}</span></div>
+      </div>
+    </figure>
+  ))}
+  <p class="necap">{t("Ilustrácia. Rozdiely sú zveličené, v Slnečnej sústave sú drobné: Merkúr sa stáča o 43″ za storočie a hodiny na Zemi idú voči hodinám ďaleko od Slnka pomalšie asi o 1 sekundu za 3 roky.", "Illustration. The differences are exaggerated; in the Solar System they are tiny: Mercury turns by 43″ per century, and clocks on Earth run slower than clocks far from the Sun by about 1 second in 3 years.")}</p>
+</div>
+
+<script>
+  const TAU = Math.PI * 2;
+  const cvs = [...document.querySelectorAll<HTMLCanvasElement>("canvas[data-ne]")];
+  function fit(c: HTMLCanvasElement) {
+    const w = c.clientWidth, h = c.clientHeight, d = Math.min(2, devicePixelRatio || 1);
+    if (c.width !== Math.round(w * d)) { c.width = Math.round(w * d); c.height = Math.round(h * d); }
+    const x = c.getContext("2d")!; x.setTransform(d, 0, 0, d, 0, 0); return { x, w, h };
+  }
+  function star(x: CanvasRenderingContext2D, cx: number, cy: number, r: number) {
+    const g = x.createRadialGradient(cx, cy, 0, cx, cy, r * 3);
+    g.addColorStop(0, "rgba(255,226,170,.95)"); g.addColorStop(0.35, "rgba(255,186,103,.45)"); g.addColorStop(1, "rgba(255,186,103,0)");
+    x.fillStyle = g; x.beginPath(); x.arc(cx, cy, r * 3, 0, TAU); x.fill();
+    x.fillStyle = "#fff6e0"; x.beginPath(); x.arc(cx, cy, r, 0, TAU); x.fill();
+  }
+  function bg(x: CanvasRenderingContext2D, w: number, h: number) {
+    x.fillStyle = "#071827"; x.fillRect(0, 0, w, h);
+    x.strokeStyle = "rgba(110,205,232,.07)"; x.lineWidth = 1; x.beginPath();
+    for (let i = 0; i <= w; i += 12) { x.moveTo(i + 0.5, 0); x.lineTo(i + 0.5, h); }
+    for (let j = 0; j <= h; j += 12) { x.moveTo(0, j + 0.5); x.lineTo(w, j + 0.5); }
+    x.stroke();
+  }
+  function drawOrbit(c: HTMLCanvasElement, e: boolean, time: number) {
+    const { x, w, h } = fit(c); bg(x, w, h);
+    const a = Math.min(w, h) * 0.36, ecc = 0.55, cx = w / 2 + a * ecc * 0.5, cy = h / 2, T = 3.2;
+    const at = (tt: number): [number, number] => {                 // position at time tt (Kepler + optional turning)
+      const M = (TAU * tt) / T; let E = M; for (let i = 0; i < 6; i++) E -= (E - ecc * Math.sin(E) - M) / (1 - ecc * Math.cos(E));
+      const nu = 2 * Math.atan2(Math.sqrt(1 + ecc) * Math.sin(E / 2), Math.sqrt(1 - ecc) * Math.cos(E / 2));
+      const r = a * (1 - ecc * Math.cos(E)), w0 = e ? (0.42 * tt) / T : 0;
+      return [cx + r * Math.cos(nu + w0 + Math.PI), cy - r * Math.sin(nu + w0 + Math.PI)];
+    };
+    const span = e ? 9 * T : T, n = e ? 900 : 160;               // Newton: one closed loop; Einstein: the rosette so far
+    const t0 = Math.max(0, time - span);
+    x.lineWidth = 1.2;
+    const CH = 30;                                                 // draw in chunks of equal brightness
+    for (let k = 0; k < n; k += CH) {
+      const f = 1 - (time - (t0 + ((time - t0) * Math.min(n, k + CH)) / n)) / span;
+      x.strokeStyle = e ? `rgba(255,186,103,${0.12 + 0.6 * f})` : `rgba(145,231,247,${0.25 + 0.5 * f})`;
+      x.beginPath();
+      for (let i = k; i <= Math.min(n, k + CH); i++) { const [u, v] = at(t0 + ((time - t0) * i) / n); i === k ? x.moveTo(u, v) : x.lineTo(u, v); }
+      x.stroke();
+    }
+    if (!e) { x.strokeStyle = "rgba(145,231,247,.25)"; x.beginPath(); for (let i = 0; i <= 160; i++) { const [u, v] = at((T * i) / 160); i ? x.lineTo(u, v) : x.moveTo(u, v); } x.stroke(); }
+    star(x, cx, cy, 5);
+    const [px, py] = at(time);
+    x.fillStyle = "#e9fbff"; x.beginPath(); x.arc(px, py, 3.5, 0, TAU); x.fill();
+  }
+  function drawLight(c: HTMLCanvasElement, e: boolean, time: number) {
+    const { x, w, h } = fit(c); bg(x, w, h);
+    const cx = w * 0.5, cy = h * 0.55, b = h * 0.2, bend = (e ? 0.36 : 0.18);
+    star(x, cx, cy, 9);
+    // straight reference line (no bending)
+    x.setLineDash([4, 4]); x.strokeStyle = "rgba(255,255,255,.22)"; x.beginPath(); x.moveTo(0, cy - b); x.lineTo(w, cy - b); x.stroke(); x.setLineDash([]);
+    // ray bends towards the star mostly near closest approach, then continues straight at the new angle
+    const A = bend * h, f = (u: number) => 0.5 * (u + Math.log(Math.cosh(3 * u)) / 3), f0 = f(-1);
+    const path = (u: number): [number, number] => [cx + u * w * 0.5, cy - b + A * (f(u) - f0)];
+    x.strokeStyle = e ? "#ffba67" : "#91e7f7"; x.lineWidth = 2; x.beginPath();
+    for (let u = -1; u <= 1.0001; u += 0.02) { const [p, q] = path(u); u === -1 ? x.moveTo(p, q) : x.lineTo(p, q); } x.stroke();
+    const u = ((time * 0.45) % 1.3) * 2 - 1; if (u <= 1) { const [p, q] = path(u); const g = x.createRadialGradient(p, q, 0, p, q, 9); g.addColorStop(0, "#fff"); g.addColorStop(1, "rgba(255,255,255,0)"); x.fillStyle = g; x.beginPath(); x.arc(p, q, 9, 0, TAU); x.fill(); }
+  }
+  function clock(x: CanvasRenderingContext2D, cx: number, cy: number, r: number, ang: number, col: string) {
+    x.strokeStyle = "rgba(218,237,241,.7)"; x.lineWidth = 1.5; x.beginPath(); x.arc(cx, cy, r, 0, TAU); x.stroke();
+    for (let i = 0; i < 12; i++) { const a = (i / 12) * TAU; x.beginPath(); x.moveTo(cx + Math.cos(a) * r * 0.82, cy + Math.sin(a) * r * 0.82); x.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r); x.stroke(); }
+    x.strokeStyle = col; x.lineWidth = 2.4; x.beginPath(); x.moveTo(cx, cy); x.lineTo(cx + Math.sin(ang) * r * 0.85, cy - Math.cos(ang) * r * 0.85); x.stroke();
+  }
+  function drawClock(c: HTMLCanvasElement, e: boolean, time: number) {
+    const { x, w, h } = fit(c); bg(x, w, h);
+    const sx = w * 0.18, sy = h * 0.5, r = Math.min(w, h) * 0.15;
+    star(x, sx, sy, 10);
+    const near = e ? 0.55 : 1;
+    clock(x, w * 0.44, sy, r, time * 1.6 * near, e ? "#ffba67" : "#91e7f7");
+    clock(x, w * 0.8, sy, r, time * 1.6, "#91e7f7");
+  }
+  const draw: Record<string, (c: HTMLCanvasElement, e: boolean, t: number) => void> = { orbit: drawOrbit, light: drawLight, clock: drawClock };
+  let visible = false, running = false, t0 = performance.now();
+  const loop = (ms: number) => {
+    if (!visible) { running = false; return; }
+    const time = (ms - t0) / 1000;
+    for (const c of cvs) draw[c.dataset.ne!](c, c.dataset.mode === "e", time);
+    requestAnimationFrame(loop);
+  };
+  for (const c of cvs) draw[c.dataset.ne!](c, c.dataset.mode === "e", 0);
+  const box = document.querySelector(".ne");
+  if (box) new IntersectionObserver((es) => { visible = es.some((e) => e.isIntersecting); if (visible && !running) { running = true; requestAnimationFrame(loop); } }).observe(box);
+</script>
+
+<style>
+.ne{margin:1.6em 0}
+.nep{margin:0 0 18px;border:1px solid #d5dcd9;border-radius:16px;background:#fff;padding:12px 14px}
+.netitle{font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:#157278;margin-bottom:8px}
+.nepair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.nepair>div{min-width:0}
+.nepair canvas{display:block;width:100%;aspect-ratio:4/3;border-radius:10px}
+.nepair b{display:block;font-size:14px;margin-top:6px}
+.nlab{color:#157278}
+.elab{color:#c06f17}
+.nepair span{display:block;font-size:13px;line-height:1.45;color:#5b7680}
+.necap{font-size:14px;color:#5b7680;margin:.2em 0 0}
+</style>
