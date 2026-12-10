@@ -4,6 +4,7 @@ import type { Project } from "../data/projects";
 import KelvinFoam from "./KelvinFoam.astro";
 import { profiles } from "../dqc/observations.json";
 import OrbitArt from "./OrbitArt.astro";
+import SimBox from "./SimBox.astro";
 import ParticleArt from "./ParticleArt.astro";
 interface Props { lang: Lang; project: Project }
 const {lang,project}=Astro.props;
@@ -26,6 +27,7 @@ const modes=[
         <h1>{t("Kam sa podeje","Where does")} <em>{t("desiaty token?","the tenth token go?")}</em></h1>
         <p>{t("Predstavte si, že vesmír počíta iba s celými číslami. Jedna bunka má desať nedeliteľných jednotiek energie a chce ich spravodlivo rozdeliť medzi troch susedov. Každému dá tri.","Imagine a universe that counts only in whole numbers. One cell has ten indivisible units of energy to share equally among three neighbours. Each gets three.")}</p>
         <p>{t("Jeden token zostane. Kde je práve teraz? A čo spôsobí v ďalšom okamihu?","One token is left over. Where is it right now? And what will it do in the next instant?")}</p>
+        <p class="keyd"><strong>{t("Nikto tu nenaprogramoval rovnice relativity. Z miestneho pravidla pre celé čísla v bunkách vzniklo stáčanie dráhy samo, emergentne, ako vlastnosť softvéru časopriestoru.","Nobody programmed the equations of relativity here. From a local rule for whole numbers in cells, orbital turning emerged by itself, as a property of the software of spacetime.")}</strong> <a href="#orbit">{t("Ako →","How →")}</a></p>
         <a class="jump" href="#slits">{t("Od pruhov k obežnej dráhe","From fringes to an orbit")} ↓</a>
       </div>
       <KelvinFoam lang={lang}/>
@@ -76,8 +78,11 @@ const modes=[
         <p>{t("Pri najväčšom priblížení dvoch telies si predstavte čiaru medzi ich stredmi. Do ďalšieho priblíženia sa môže trochu pootočiť. Tomuto stáčaniu sa dá priradiť presný uhol.","Imagine drawing a line between the centres of two bodies at their closest approach. By the time they come close again, the line may have turned through a small, measurable angle.")}</p>
         <p>{t("V jednom modeli sme nechali cez steny buniek pôsobiť aj pole posunu, ktoré mení prenos medzi susedmi. V druhom sme ho vypli. Ešte pred otvorením výsledkov sme zapísali predpoveď rozdielu v stáčaní a hranice prijateľnej zhody. Odtiaľ slovo pečať.","In one version a shift field acts across cell walls, changing how neighbouring cells exchange values. In the other we switched it off. Before looking at the results we recorded the predicted difference in turning and the range we would accept. That is the seal in the title.")}</p>
       </div>
+      <p class="keyd"><strong>{t("Nikto tu nenaprogramoval rovnice relativity. V našom riešení je len miestne pravidlo pre celé čísla v bunkách: ako rýchlo tikajú hodiny, aká je mierka priestoru a čo si bunka vymení so susedmi. Stáčanie dráhy, ktoré predpovedá Einsteinova teória, z neho vzniklo samo, emergentne. Relativistický jav sa objavil ako vlastnosť softvéru časopriestoru.","Nobody programmed the equations of relativity here. Our solution contains only a local rule for whole numbers in cells: how fast the clocks tick, what the scale of space is, and what a cell exchanges with its neighbours. The orbital turning predicted by Einstein's theory emerged from it by itself. A relativistic effect appeared as a property of the software of spacetime.")}</strong></p>
       <OrbitArt lang={lang}/>
       <p class="artnote">{t("Ilustrácia, nie meranie: priestor je pena buniek a čas beží po tikoch. Planéta skáče z bunky do bunky, rozsvietené bunky a farebná stopa ukazujú plynúci čas, krúžky sú pulzy jej hodín a pri hviezde tikajú pomalšie. Svetlé lúče ukazujú smer najväčšieho priblíženia, ktorý sa po každom obehu pootočí (tu zveličene). ","Illustration, not measurement: space is a foam of cells and time runs in ticks. The planet jumps from cell to cell; the lit cells and the coloured wake show time passing, and the rings are pulses of its clock, ticking more slowly near the star. The light rays show the direction of closest approach, which turns after every revolution (exaggerated here). ")}<a href={localizePath("/dqc/seal",lang)}>{t("Skutočné dáta: šesť zapečatených dráh, uhlomer a séria →","The real data: six sealed orbits, protractor and series →")}</a></p>
+      <p class="boxnote">{t("A takto ten istý experiment naozaj beží v počítači: kocka plná buniek, v ktorej sú telesá len hrbolčeky v celých číslach.","And this is how the same experiment really runs in the computer: a cube full of cells in which the bodies are just bumps in whole numbers.")}</p>
+      <SimBox lang={lang}/>
     </div>
   </section>
   <section class="reading">
@@ -85,6 +90,7 @@ const modes=[
     <p>{t("Pri troch silách väzby sme porovnali po dve dráhy. Zaujímalo nás, ako rýchlo rastie rozdiel v stáčaní, keď väzbu zosilňujeme. Pre jeho lineárnu časť vyšiel po zohľadnení steny dutiny a prenosu na mriežke tento výsledok.","We compared two paths at each of three coupling strengths. How fast would the difference in turning grow as the coupling increased? For its linear term we obtained the following comparison, accounting for the cavity wall and lattice transfer.")}</p>
     <div class="numbers"><div>{t("Predpoveď","Prediction")}<strong>{t("0,111","0.111")}</strong></div><div>{t("Meranie v modeli","Model measurement")}<strong>{t("0,1142","0.1142")}</strong></div></div>
     <p>{t("Oba odhady zo samostatných obehov, 0,1071 a 0,1214, sa tiež zmestili do vopred určeného pásma ±15 %. Formálna chyba spoločného výpočtu je ±0,0065. Prečo sa druhý obeh od prvého systematicky líši, ešte nevieme.","The separate estimates from the two revolutions, 0.1071 and 0.1214, also landed within the agreed ±15% band. The combined fit has a formal error of ±0.0065. Why the second revolution systematically differs from the first remains open.")}</p>
+    <p class="keyl"><strong>{t("Nikto tu nenaprogramoval rovnice relativity. V našom riešení je len miestne pravidlo pre celé čísla v bunkách: ako rýchlo tikajú hodiny, aká je mierka priestoru a čo si bunka vymení so susedmi. Stáčanie dráhy, ktoré predpovedá Einsteinova teória, z neho vzniklo samo, emergentne. Relativistický jav sa objavil ako vlastnosť softvéru časopriestoru.","Nobody programmed the equations of relativity here. Our solution contains only a local rule for whole numbers in cells: how fast the clocks tick, what the scale of space is, and what a cell exchanges with its neighbours. The orbital turning predicted by Einstein's theory emerged from it by itself. A relativistic effect appeared as a property of the software of spacetime.")}</strong></p>
     <details><summary>{t("Čo presne prešlo skúškou?","What exactly passed the test?")}</summary>
     <p>{t("Na statickej pene v slabom poli sme merali rozdiel V5 − V4e za radiálnu periódu. Pri väzbách 0,5, 1 a 1,5 vyšiel 0,0538, 0,1091 a 0,1556 radiánu. Číslo 0,1142 je koeficient pri g vo vzťahu D = D₁g + D₂g². Absolútne stáčanie ovplyvňuje aj stena dutiny. Člen druhého rádu zatiaľ nevieme vysvetliť.","On a fixed foam in a weak field the V5 − V4e differences per radial period were 0.0538, 0.1091 and 0.1556 radians at couplings 0.5, 1 and 1.5. The number 0.1142 is the coefficient of g in D = D₁g + D₂g². The cavity wall also affects the absolute advance. The quadratic term remains unexplained.")}</p></details>
     <h2>{t("Kde je teda desiaty token?","So where is the tenth token?")}</h2>
@@ -109,6 +115,11 @@ article{font-size:clamp(17px,1.3vw,20px);line-height:1.72;color:#18313d}
 .hero{padding-top:42px}
 .orbitspread{grid-template-columns:minmax(0,1fr);gap:28px}
 .orbitspread>div:first-child{max-width:760px}
+.keyd{border-left:4px solid #ffba67;background:rgba(255,186,103,.1);padding:16px 20px;border-radius:0 14px 14px 0;font-size:clamp(17px,1.3vw,20px);line-height:1.6;color:#fff;max-width:860px;margin:6px 0 24px}
+.keyd strong{font-weight:700}
+.keyl{border-left:4px solid #e08a2c;background:#fff4e6;padding:16px 20px;border-radius:0 14px 14px 0;font-size:clamp(17px,1.3vw,20px);line-height:1.6;color:#3a2408;margin:1.2em 0}
+.keyl strong{font-weight:700}
+.boxnote{font-size:clamp(17px,1.3vw,20px);line-height:1.6;color:#fff;font-weight:600;margin:26px 0 0;max-width:860px}
 .artnote{font-size:15px;line-height:1.65;color:#b6d4dc;max-width:860px;margin:-6px 0 0}
 .reading{max-width:730px;margin:auto;padding:clamp(50px,7vw,110px) 24px}
 h1,h2,strong{font-family:var(--font-display);font-weight:500;letter-spacing:-.038em;line-height:1.07;text-wrap:balance}

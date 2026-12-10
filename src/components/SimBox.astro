@@ -1,0 +1,177 @@
+---
+// The simulation box as it really is: a cube of side 80 filled with a Kelvin (bcc) foam of 2·64³ cells,
+// a spherical cavity of radius 39, the orbital plane z = 40 as a slice of cells, and the two bodies moving
+// along their actual stored positions (sealed run, g = 1, V5). A zoom shows a micro-cut of cells with integers.
+import type { Lang } from "../i18n";
+import { seal } from "../dqc/observations.json";
+interface Props { lang: Lang }
+const sk = Astro.props.lang === "sk";
+const L = sk
+  ? { box: "box 80 × 80 × 80", foam: "Kelvinova pena: 2·64³ = 524 288 buniek", cav: "guľová dutina r = 39", plane: "rovina dráhy z = 40", A: "teleso A", C: "teleso C", zoom: "mikrovýsek: 7 × 7 buniek okolo telesa C", reg: "celé číslo v bunke (pole φ)", t: "čas", cell: "1 bunka = 14 susedov" }
+  : { box: "box 80 × 80 × 80", foam: "Kelvin foam: 2·64³ = 524,288 cells", cav: "spherical cavity r = 39", plane: "orbital plane z = 40", A: "body A", C: "body C", zoom: "micro-cut: 7 × 7 cells around body C", reg: "whole number in a cell (field φ)", t: "time", cell: "1 cell = 14 neighbours" };
+---
+<figure class="simbox">
+  <script type="application/json" data-box set:html={JSON.stringify({ box: seal.box, L, sk })} />
+  <canvas class="boxcv" aria-label={sk
+    ? "Kocka simulácie s bunkami peny, rezom v rovine dráhy a dvoma telesami, ktoré sa pohybujú po skutočných uložených polohách; vpravo priblížený výsek buniek s celými číslami"
+    : "The simulation cube with foam cells, a slice in the orbital plane and two bodies moving along their actual stored positions; on the right a zoomed cut of cells holding whole numbers"}></canvas>
+  <figcaption>{sk
+    ? "Takto experiment naozaj beží: žiadne kružnice, len bunky. Polohy telies sú skutočné dáta zo zapečateného behu (g = 1, pravidlo V5). Jas buniek v reze a čísla v mikrovýseku sú ilustrácia vypočítaná z polôh telies; v behu má každá bunka niekoľko celočíselných registrov (pole, tri čísla posunu, hmota). Zobrazená je každá štvrtá bunka mriežky."
+    : "This is how the experiment really runs: no circles, only cells. The body positions are actual data from the sealed run (g = 1, rule V5). The brightness of cells in the slice and the numbers in the micro-cut are an illustration computed from the body positions; in the run each cell holds several integer registers (field, three shift numbers, matter). Every fourth lattice cell is drawn."}</figcaption>
+</figure>
+
+<script>
+  type V3 = [number, number, number];
+  for (const fig of document.querySelectorAll<HTMLElement>(".simbox")) {
+    const { box, L, sk } = JSON.parse(fig.querySelector("[data-box]")!.textContent!) as { box: { L: number; N: number; cav: number; dt: number; A: V3[]; C: V3[] }; L: Record<string, string>; sk: boolean };
+    const cv = fig.querySelector<HTMLCanvasElement>(".boxcv")!, ctx = cv.getContext("2d")!;
+    const H0 = box.L / 2, a = box.L / box.N, Z0 = 40;
+    const fmt = (n: number) => { const s = Math.round(n).toLocaleString(sk ? "sk-SK" : "en-GB"); return s; };
+    // every 4th bcc site in 3D (two sublattices), shown faintly
+    const dots: V3[] = [];
+    for (let i = 0; i < box.N; i += 4) for (let j = 0; j < box.N; j += 4) for (let k = 0; k < box.N; k += 4) {
+      dots.push([(i + 0.5) * a, (j + 0.5) * a, (k + 0.5) * a]); dots.push([(i + 1) * a, (j + 1) * a, (k + 1) * a]);
+    }
+    // the orbital plane: full-resolution cells inside the cavity
+    const cells: [number, number][] = [];
+    for (let i = 0; i < box.N; i++) for (let j = 0; j < box.N; j++) {
+      const x = (i + 0.5) * a, y = (j + 0.5) * a;
+      if (Math.hypot(x - H0, y - H0) < box.cav) cells.push([x, y]);
+    }
+    let W = 0, Hh = 0, S = 1, CX = 0, CY = 0, wide = true;
+    const yaw = 0.62, el = 0.5, cy_ = Math.cos(yaw), sy_ = Math.sin(yaw), ce = Math.cos(el), se = Math.sin(el), F = 260;
+    function P([x, y, z]: V3): [number, number, number] {
+      const X = x - H0, Y = y - H0, Z = z - H0;
+      const xr = cy_ * X - sy_ * Y, yr = sy_ * X + cy_ * Y;
+      const v = Z * ce + yr * se, d = yr * ce - Z * se, p = F / (F + d);
+      return [CX + xr * p * S, CY - v * p * S, d];
+    }
+    const mA = 1.0, mC = 1.7;
+    const field = (x: number, y: number, A: V3, C: V3) =>
+      mA / Math.sqrt((x - A[0]) ** 2 + (y - A[1]) ** 2 + 2.2) + mC / Math.sqrt((x - C[0]) ** 2 + (y - C[1]) ** 2 + 2.2);
+    function posAt(arr: V3[], t: number): V3 {
+      const u = Math.max(0, Math.min(arr.length - 1.0001, t / box.dt)), i = Math.floor(u), f = u - i;
+      return [0, 1, 2].map((k) => arr[i][k] * (1 - f) + arr[i + 1][k] * f) as V3;
+    }
+    const tMax = (box.A.length - 1) * box.dt;
+
+    // static layer: background, lattice, cavity, base plane, cell borders, box edges and labels (redrawn on resize only)
+    const layer = document.createElement("canvas"), lc = layer.getContext("2d")!;
+    const corner = (x: number, y: number) => P([x, y, Z0]);
+    function quad(pa: Path2D | CanvasRenderingContext2D, x: number, y: number) {
+      const p1 = corner(x - a / 2, y - a / 2), p2 = corner(x + a / 2, y - a / 2), p3 = corner(x + a / 2, y + a / 2), p4 = corner(x - a / 2, y + a / 2);
+      pa.moveTo(p1[0], p1[1]); pa.lineTo(p2[0], p2[1]); pa.lineTo(p3[0], p3[1]); pa.lineTo(p4[0], p4[1]); pa.closePath();
+    }
+    function drawStatic() {
+      const d = cv.width / Math.max(1, W); layer.width = cv.width; layer.height = cv.height; lc.setTransform(d, 0, 0, d, 0, 0);
+      const g = lc.createLinearGradient(0, 0, 0, Hh); g.addColorStop(0, "#0a2232"); g.addColorStop(1, "#04101b");
+      lc.fillStyle = g; lc.fillRect(0, 0, W, Hh);
+      lc.fillStyle = "rgba(145,231,247,.16)"; lc.beginPath();
+      for (const q of dots) { const [sx, sy] = P(q); lc.rect(sx - 0.7, sy - 0.7, 1.4, 1.4); }
+      lc.fill();
+      const c0 = P([H0, H0, H0]);
+      lc.setLineDash([4, 5]); lc.strokeStyle = "rgba(197,170,255,.45)"; lc.lineWidth = 1.2;
+      lc.beginPath(); lc.arc(c0[0], c0[1], box.cav * S, 0, 2 * Math.PI); lc.stroke(); lc.setLineDash([]);
+      lc.fillStyle = "rgba(70,170,200,.07)"; lc.beginPath(); for (const [x, y] of cells) quad(lc, x, y); lc.fill();
+      lc.strokeStyle = "rgba(145,231,247,.07)"; lc.lineWidth = 0.6; lc.beginPath();
+      for (let i = 0; i <= box.N; i++) {
+        const x = i * a, h = Math.sqrt(Math.max(0, box.cav ** 2 - (x - H0) ** 2));
+        if (h <= 0) continue;
+        let p = corner(x, H0 - h); lc.moveTo(p[0], p[1]); p = corner(x, H0 + h); lc.lineTo(p[0], p[1]);
+        p = corner(H0 - h, x); lc.moveTo(p[0], p[1]); p = corner(H0 + h, x); lc.lineTo(p[0], p[1]);
+      }
+      lc.stroke();
+      const cs: V3[] = [];
+      for (const x of [0, box.L]) for (const y of [0, box.L]) for (const z of [0, box.L]) cs.push([x, y, z]);
+      lc.strokeStyle = "rgba(218,237,241,.55)"; lc.lineWidth = 1.2; lc.beginPath();
+      for (let i = 0; i < 8; i++) for (let j = i + 1; j < 8; j++) {
+        if (cs[i].filter((v, k) => v !== cs[j][k]).length !== 1) continue;
+        const p = P(cs[i]), q = P(cs[j]); lc.moveTo(p[0], p[1]); lc.lineTo(q[0], q[1]);
+      }
+      lc.stroke();
+      lc.fillStyle = "#daedf1"; lc.font = "600 13px system-ui";
+      const lb = P([box.L, 0, 0]);
+      lc.fillText(L.box, Math.min(W - 150, lb[0] - 40), Math.min(Hh - 10, lb[1] + 22));
+      const tx = wide ? 16 : 12; lc.font = "12px system-ui";
+      lc.fillStyle = "#b6d4dc"; lc.fillText(L.foam, tx, 24); lc.fillStyle = "#c5aaff"; lc.fillText(L.cav, tx, 42); lc.fillStyle = "#ffba67"; lc.fillText(L.plane, tx, 60);
+    }
+
+    function draw(t: number) {
+      ctx.clearRect(0, 0, W, Hh);
+      ctx.drawImage(layer, 0, 0, W, Hh);
+      const A = posAt(box.A, t), C = posAt(box.C, t);
+      // cells of the orbital plane where the field is noticeable, batched into brightness bins
+      const bins: Path2D[] = Array.from({ length: 10 }, () => new Path2D());
+      for (const [x, y] of cells) {
+        const v = Math.min(0.999, field(x, y, A, C) * 0.55), b = Math.floor(v * 10);
+        if (b >= 1) quad(bins[b], x, y);
+      }
+      bins.forEach((pa, b) => { if (b) { ctx.fillStyle = b < 7 ? `rgba(70,170,200,${0.05 + b * 0.05})` : `rgba(255,${200 - (b - 7) * 25},${120 - (b - 7) * 30},${0.55 + (b - 7) * 0.15})`; ctx.fill(pa); } });
+      ctx.fillStyle = "#9cc4cf"; ctx.font = "12px system-ui"; ctx.fillText(`${L.t} ${fmt(t)}`, wide ? 16 : 12, 78);
+      // trails (last ~1.2 revolutions)
+      for (const [arr, col] of [[box.A, "rgba(145,231,247,.7)"], [box.C, "rgba(255,186,103,.8)"]] as const) {
+        ctx.strokeStyle = col; ctx.lineWidth = 1.4; ctx.beginPath();
+        for (let tt = Math.max(0, t - 1300); tt <= t; tt += 10) { const p = P(posAt(arr as V3[], tt)); tt === Math.max(0, t - 1300) ? ctx.moveTo(p[0], p[1]) : ctx.lineTo(p[0], p[1]); }
+        ctx.stroke();
+      }
+      // bodies
+      for (const [q, col, lab] of [[A, "#91e7f7", L.A], [C, "#ffba67", L.C]] as const) {
+        const [sx, sy] = P(q as V3), gl = ctx.createRadialGradient(sx, sy, 0, sx, sy, 18);
+        gl.addColorStop(0, col); gl.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(sx, sy, 18, 0, 2 * Math.PI); ctx.fill();
+        ctx.fillStyle = "#fff"; ctx.font = "600 12px system-ui"; ctx.fillText(lab as string, sx + 12, sy - 12);
+      }
+      // ---- zoom: micro-cut of 7×7 cells around body C, with integers ----
+      const n = 7, ic = Math.floor(C[0] / a), jc = Math.floor(C[1] / a);
+      const zx = wide ? W * 0.64 : W * 0.08, zy = wide ? Hh * 0.12 : Hh * 0.58, zs = wide ? Math.min(W * 0.32, Hh * 0.76) : Math.min(W * 0.84, Hh * 0.38);
+      const cell = zs / n;
+      // magnifier square in the plane + connectors
+      const q1 = corner((ic - 3) * a, (jc - 3) * a), q2 = corner((ic + 4) * a, (jc - 3) * a), q3 = corner((ic + 4) * a, (jc + 4) * a), q4 = corner((ic - 3) * a, (jc + 4) * a);
+      ctx.strokeStyle = "rgba(255,186,103,.9)"; ctx.lineWidth = 1.4; ctx.beginPath();
+      ctx.moveTo(q1[0], q1[1]); ctx.lineTo(q2[0], q2[1]); ctx.lineTo(q3[0], q3[1]); ctx.lineTo(q4[0], q4[1]); ctx.closePath(); ctx.stroke();
+      ctx.strokeStyle = "rgba(255,186,103,.3)"; ctx.setLineDash([3, 4]); ctx.beginPath();
+      ctx.moveTo(q2[0], q2[1]); ctx.lineTo(zx, zy + zs); ctx.moveTo(q3[0], q3[1]); ctx.lineTo(zx, zy); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = "rgba(4,16,27,.92)"; ctx.fillRect(zx - 8, zy - 34, zs + 16, zs + 58);
+      ctx.strokeStyle = "rgba(255,186,103,.6)"; ctx.strokeRect(zx - 8, zy - 34, zs + 16, zs + 58);
+      ctx.fillStyle = "#ffba67"; ctx.font = "700 11px system-ui"; ctx.fillText(L.zoom.toUpperCase(), zx, zy - 16);
+      for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+        const x = (ic - 3 + i + 0.5) * a, y = (jc - 3 + j + 0.5) * a, v = field(x, y, A, C);
+        const hot = Math.min(1, v * 0.55);
+        ctx.fillStyle = `rgba(${Math.round(40 + 215 * hot)},${Math.round(90 + 96 * hot)},${Math.round(120 - 17 * hot)},${0.25 + 0.6 * hot})`;
+        const px = zx + i * cell, py = zy + (n - 1 - j) * cell;
+        ctx.fillRect(px + 1, py + 1, cell - 2, cell - 2);
+        ctx.fillStyle = hot > 0.6 ? "#1b1206" : "#e6f6fa"; ctx.font = `600 ${Math.max(9, Math.min(14, cell * 0.22))}px ui-monospace,Consolas,monospace`;
+        ctx.textAlign = "center"; ctx.fillText(fmt(v * 1e4), px + cell / 2, py + cell / 2 + 4); ctx.textAlign = "start";
+      }
+      ctx.fillStyle = "#9cc4cf"; ctx.font = "11px system-ui"; ctx.fillText(`${L.reg} · ${L.cell}`, zx, zy + zs + 16);
+    }
+
+    function resize() {
+      const d = Math.min(1.5, devicePixelRatio || 1);
+      W = cv.clientWidth; Hh = cv.clientHeight; wide = W / Hh > 1.2;
+      cv.width = Math.round(W * d); cv.height = Math.round(Hh * d); ctx.setTransform(d, 0, 0, d, 0, 0);
+      S = wide ? Math.min(W * 0.6, Hh) / 142 : Math.min(W, Hh * 0.55) / 140;
+      CX = wide ? W * 0.32 : W * 0.5; CY = wide ? Hh * 0.52 : Hh * 0.29;
+      drawStatic();
+    }
+    resize();
+    let t = 0, last = 0, visible = false, running = false, paused = false;
+    draw(t);
+    new ResizeObserver(() => { resize(); draw(t); }).observe(cv);
+    const loop = (ms: number) => {
+      if (!visible || paused) { running = false; return; }
+      if (ms - last >= 30) { t = (t + Math.min(0.08, (ms - last) / 1000) * 160) % tMax; last = ms; draw(t); }
+      requestAnimationFrame(loop);
+    };
+    const kick = () => { if (visible && !paused && !running) { running = true; last = performance.now(); requestAnimationFrame(loop); } };
+    new IntersectionObserver((es) => { visible = es.some((e) => e.isIntersecting); kick(); }).observe(cv);
+    cv.addEventListener("click", () => { paused = !paused; kick(); });
+  }
+</script>
+
+<style>
+.simbox{margin:1.4em 0;min-width:0;grid-column:1/-1}
+.boxcv{display:block;width:100%;aspect-ratio:16/9;border-radius:16px;cursor:pointer;background:#04101b}
+@media(max-width:700px){.boxcv{aspect-ratio:3/4}}
+.simbox figcaption{font-size:14px;line-height:1.6;color:#7f9ea8;margin-top:10px}
+</style>

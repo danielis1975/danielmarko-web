@@ -5,6 +5,7 @@ import { localizePath, type Lang } from "../i18n";
 import { projects } from "../data/projects";
 import OrbitSeal from "./OrbitSeal.astro";
 import NewtonEinstein from "./NewtonEinstein.astro";
+import SimBox from "./SimBox.astro";
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const sk = lang === "sk";
@@ -19,6 +20,7 @@ const seal = projects.find((p) => p.slug === "dqc")!.links[0];
     <p class="lead">{t(
       "Najprv krátky úvod pre každého: čo je periastron, ktoré javy z teórie relativity sú v našom modeli, čo sme presne skúšali a čo z toho plynie. Pod úvodom sú skutočné dáta všetkých šiestich zapečatených dráh.",
       "First a short introduction for everyone: what a periastron is, which effects of relativity our model contains, what exactly we tested and what follows from it. Below it are the actual data of all six sealed orbits.")}</p>
+<p class="keyd"><strong>{t("Nikto tu nenaprogramoval rovnice relativity. V našom riešení je len miestne pravidlo pre celé čísla v bunkách: ako rýchlo tikajú hodiny, aká je mierka priestoru a čo si bunka vymení so susedmi. Stáčanie dráhy, ktoré predpovedá Einsteinova teória, z neho vzniklo samo, emergentne. Relativistický jav sa objavil ako vlastnosť softvéru časopriestoru.","Nobody programmed the equations of relativity here. Our solution contains only a local rule for whole numbers in cells: how fast the clocks tick, what the scale of space is, and what a cell exchanges with its neighbours. The orbital turning predicted by Einstein's theory emerged from it by itself. A relativistic effect appeared as a property of the software of spacetime.")}</strong></p>
     <a class="jump" href="#data">{t("Rovno k dátam a rozete ↓", "Straight to the data and the rosette ↓")}</a>
   </div>
 </section>
@@ -94,6 +96,8 @@ const seal = projects.find((p) => p.slug === "dqc")!.links[0];
     <p>{t(
       "Dve telesá sme nechali obiehať v už vytvorenej pene dvakrát: raz s poľom posunu (pravidlo V5) a raz bez neho (V4e). Všetko ostatné bolo rovnaké. Rozdiel stočenia medzi nimi, označený D, ukazuje, koľko k stáčaniu pridáva práve strhávanie priestoru pohybom. Skúšali sme to pri troch silách väzby g, teda pri troch hĺbkach „jamy“ okolo telies.",
       "We let two bodies orbit in an already formed foam twice: once with the shift field (rule V5) and once without it (V4e). Everything else was identical. The difference in turning between them, called D, shows how much the dragging of space by motion adds to the turn. We tried this at three coupling strengths g, that is, three depths of the “well” around the bodies.")}</p>
+    <p>{t("Takto vyzerá skutočný box experimentu. Nie sú to nakreslené kružnice: telesá sú hrbolčeky v celých číslach buniek a pohybujú sa preto, lebo si bunky vymieňajú čísla so susedmi, krok za krokom.", "This is what the real box of the experiment looks like. These are not drawn circles: the bodies are bumps in the whole numbers of the cells, and they move because cells exchange numbers with their neighbours, step by step.")}</p>
+    <SimBox lang={lang} />
     <p>{t(
       "Ešte pred behom sme zapísali a zapečatili predpoveď z post-newtonovského rámca (PPN, štandardný jazyk na porovnávanie teórií s teóriou relativity): D₁ (čítaj „dé jedna“, rast D na jednotku väzby) má byť 0,111, s dovolenou odchýlkou ±15 %. Zapečatili sme aj skript, spôsob čítania a dve nesprávne alternatívy, ktoré musia zlyhať.",
       "Before the run we wrote down and sealed a prediction from the post-Newtonian framework (PPN, the standard language for comparing theories with relativity): D₁ (read “D one”, the growth of D per unit coupling) should be 0.111, with an allowed deviation of ±15%. We also sealed the script, the reading procedure and two wrong alternatives that had to fail.")}</p>
@@ -109,8 +113,10 @@ const seal = projects.find((p) => p.slug === "dqc")!.links[0];
 
     <h2>{t("6 · V čom je to nové a kde sú hranice", "6 · What is new, and where the limits are")}</h2>
     <p>{t(
-      "Číslo samo nové nie je, teória relativity ho pozná sto rokov. Nové je, kde vzniklo. Bežné simulácie riešia Einsteinove rovnice približne, s malými zaokrúhleniami v každom kroku. Tu nikto rovnicu relativity nenaprogramoval. Je tu len miestne pravidlo pre celé čísla v bunkách, ktoré nič nestráca a dá sa presne pustiť späť. Z neho vyšiel správny príspevok k stáčaniu dráhy, predpovedaný vopred a zapečatený pred behom.",
-      "The number itself is not new; relativity has known it for a century. What is new is where it arose. Ordinary simulations solve Einstein's equations approximately, with small rounding at every step. Here nobody programmed the equations of relativity. There is only a local rule for whole numbers in cells that loses nothing and can be run exactly backwards. The correct contribution to orbital turning came out of it, predicted in advance and sealed before the run.")}</p>
+      "Číslo samo nové nie je, teória relativity ho pozná sto rokov. Nové je, kde vzniklo. Bežné simulácie riešia Einsteinove rovnice približne, s malými zaokrúhleniami v každom kroku. U nás je to naopak.",
+      "The number itself is not new; relativity has known it for a century. What is new is where it arose. Ordinary simulations solve Einstein's equations approximately, with small rounding at every step. Here it is the other way round.")}</p>
+    <p class="keyl"><strong>{t("Nikto tu nenaprogramoval rovnice relativity. V našom riešení je len miestne pravidlo pre celé čísla v bunkách: ako rýchlo tikajú hodiny, aká je mierka priestoru a čo si bunka vymení so susedmi. Stáčanie dráhy, ktoré predpovedá Einsteinova teória, z neho vzniklo samo, emergentne. Relativistický jav sa objavil ako vlastnosť softvéru časopriestoru.","Nobody programmed the equations of relativity here. Our solution contains only a local rule for whole numbers in cells: how fast the clocks tick, what the scale of space is, and what a cell exchanges with its neighbours. The orbital turning predicted by Einstein's theory emerged from it by itself. A relativistic effect appeared as a property of the software of spacetime.")}</strong></p>
+    <p>{t("Pravidlo nič nestráca a dá sa presne pustiť späť bit po bite. Správny príspevok k stáčaniu dráhy sme predpovedali vopred a predpoveď zapečatili pred behom. Pravidlo pre hodiny a mierku je pritom navrhnuté podľa známej fyziky, samo vzniklo len správanie dráhy, nie samotné pravidlo.", "The rule loses nothing and can be run exactly backwards, bit by bit. We predicted the correct contribution to orbital turning in advance and sealed the prediction before the run. The rule for clocks and scale is designed from known physics; what emerged by itself is the behaviour of the orbit, not the rule.")}</p>
     <p>{t(
       "Pre DQC to znamená, že svet z celých čísel unesie nielen kvantové vlny (dvojštrbina), ale aj jemné javy pohybu v zakrivenom čase a priestore. Je to krok k otázke, či by sa vesmír mohol vyvíjať ako takýto automat.",
       "For DQC this means that a world of whole numbers can carry not only quantum waves (the double slit) but also the subtle effects of motion in curved time and space. It is a step towards the question of whether the universe could evolve as such an automaton.")}</p>
@@ -144,6 +150,10 @@ h1{font-size:clamp(40px,4.6vw,72px);color:#fff}
 .lead{max-width:760px;font-size:clamp(17px,1.3vw,20px);line-height:1.72;margin:22px 0 28px}
 .jump{margin-top:4px}
 .note{margin-top:28px;font-size:15px}
+.keyd{border-left:4px solid #ffba67;background:rgba(255,186,103,.1);padding:16px 20px;border-radius:0 14px 14px 0;font-size:clamp(17px,1.3vw,20px);line-height:1.6;color:#fff;max-width:860px;margin:6px 0 24px}
+.keyd strong{font-weight:700}
+.keyl{border-left:4px solid #e08a2c;background:#fff4e6;padding:16px 20px;border-radius:0 14px 14px 0;font-size:clamp(17px,1.3vw,20px);line-height:1.6;color:#3a2408;margin:1.2em 0}
+.keyl strong{font-weight:700}
 .paper{background:#f7f5f0;color:#18313d}
 .read{max-width:760px;margin:auto;padding:clamp(40px,6vw,90px) 24px;font-size:clamp(17px,1.2vw,19px);line-height:1.72}
 .read h2{font-size:clamp(28px,2.8vw,42px);margin:1.8em 0 .6em}
