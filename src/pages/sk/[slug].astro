@@ -1,6 +1,7 @@
 ---
 import Layout from "../../layouts/Layout.astro";
 import ProjectDetail from "../../components/ProjectDetail.astro";
+import DqcStory from "../../components/DqcStory.astro";
 import { projects, content } from "../../data/projects";
 
 export function getStaticPaths() {
@@ -19,5 +20,5 @@ const c = content(project, "sk");
   lang="sk"
   basePath={`/${project.slug}`}
 >
-  <ProjectDetail lang="sk" project={project} />
+  {project.slug === "dqc" ? <DqcStory lang="sk" project={project} /> : <ProjectDetail lang="sk" project={project} />}
 </Layout>

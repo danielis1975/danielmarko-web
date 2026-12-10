@@ -1,0 +1,145 @@
+---
+import { localizePath, type Lang } from "../i18n";
+import type { Project } from "../data/projects";
+import KelvinFoam from "./KelvinFoam.astro";
+import { profiles, paths } from "../dqc/observations.json";
+interface Props { lang: Lang; project: Project }
+const {lang,project}=Astro.props;
+const sk=lang==="sk";
+const t=(a:string,b:string)=>sk?a:b;
+const [seal,early]=project.links;
+const modes=[
+  [t("Obe štrbiny","Both slits"),profiles.B],
+  [t("Len ľavá","Left only"),profiles.L],
+  [t("Len pravá","Right only"),profiles.R],
+  [t("Súčet samostatných behov","Sum of separate runs"),profiles.L.map((v,i)=>v+profiles.R[i])]
+] as const;
+const orbit=(xy:number[][])=>xy.map(([x,y])=>[x*9,-y*9].join(",")).join(" ");
+---
+<article>
+  <section class="night">
+    <div class="spread hero">
+      <div>
+        <a href={localizePath("/",lang)+"#projects"}>← {t("Projekty","Projects")}</a>
+        <p class="kicker">DQC · {t("Diskrétny kvantový časopriestor","Discrete Quantum Spacetime")}</p>
+        <h1>{t("Kam sa podeje","Where does")} <em>{t("desiaty token?","the tenth token go?")}</em></h1>
+        <p>{t("Predstavte si, že vesmír počíta iba s celými číslami. Jedna bunka má desať nedeliteľných jednotiek energie a chce ich spravodlivo rozdeliť medzi troch susedov. Každému dá tri.","Imagine a universe that counts only in whole numbers. One cell has ten indivisible units of energy to share equally among three neighbours. Each gets three.")}</p>
+        <p>{t("Jeden token zostane. Kde je práve teraz? A čo spôsobí v ďalšom okamihu?","One token is left over. Where is it right now? And what will it do in the next instant?")}</p>
+        <a class="jump" href="#slits">{t("Od pruhov k obežnej dráhe","From fringes to an orbit")} ↓</a>
+      </div>
+      <KelvinFoam lang={lang}/>
+    </div>
+  </section>
+  <section class="reading">
+    <p class="kicker">{t("Daniel Marko · od roku 2008","Daniel Marko · since 2008")}</p>
+    <h2>{t("Boh nehrá kocky… ale počítačovú hru","God does not play dice… he plays a computer game")}</h2>
+    <p>{t("Tak som kedysi nazval rozpísaný článok. Na celých číslach sa mi páčila jedna vec. Zvyšok nemôžem zaokrúhliť preč. Aj ten posledný diel energie musí byť práve teraz súčasťou sveta a na niečo pôsobiť.","That was the title of an essay I started years ago. What drew me to whole numbers was the remainder. I cannot round it away. Even that last unit of energy must be somewhere in the world right now, making a difference.")}</p>
+    <p>{t("Čo ak má svetlo zo Slnka, teplo na vašej dlani aj hmota tej dlane jedinú menu? Volám ju token energie. Moja stávka je, že z presúvania tých istých tokenov podľa miestnych pravidiel by mohol vznikať aj sám časopriestor.","What if sunlight, the warmth on your palm and the matter of your hand all share one currency? I call it a token of energy. My bet is that moving the same tokens by local rules could give rise to spacetime itself.")}</p>
+    <p>{t("Ako vznikne nové miesto? Predstavujem si, že sa bunka rozdelí a zmení sa, kto s kým susedí. Ako v pene. V decembrovej skúške sme použili už vytvorenú, pevnú Kelvinovu mriežku. Na schéme hore má každá bunka šesť štvorcových a osem šesťuholníkových stien. Skúste ju otočiť.","How could a new place come into existence? I picture a cell dividing and changing which cells are neighbours, as in a foam. For the December test we used a fixed Kelvin lattice. Each cell in the diagram above has six square and eight hexagonal faces. Try turning it around.")}</p>
+  </section>
+  <section class="night" id="slits">
+    <div class="spread">
+      <div>
+        <p class="kicker">{t("4. január 2026 · dvojštrbina","4 January 2026 · the double slit")}</p>
+        <h2>{t("Ako môže viac svetla vytvoriť tmu?","How can more light make a dark band?")}</h2>
+        <p>{t("Na MacBooku som ručne spúšťal simuláciu, ktorú som s pomocou AI napísal v Pythone. Stenu, štrbiny aj tienidlo som nechal na mieste. Vlny som budil pri ľavej štrbine, pri pravej a pri oboch naraz.","I ran a Python simulation on my MacBook that I had written with AI assistance. The barrier, slits and screen stayed put. I excited waves at the left slit, the right slit and both together.")}</p>
+        <p>{t("Skúste prepnúť medzi súčtom samostatných behov a spoločným behom. Tam, kde sa stretne hrebeň jednej vlny s priehlbinou druhej, sa vlny zoslabia. Na tienidle zostane tmavý pás.","Switch between the sum of separate runs and both slits together. Where the crest of one wave meets the trough of the other, the waves weaken each other. A dark band appears on the screen.")}</p>
+      </div>
+      <figure>
+        <fieldset>
+          <legend>{t("Budenie štrbín","Slit excitation")}</legend>
+          {modes.map(([name,values],i)=><div class="mode">
+            <label><input name="slit" type="radio" checked={i===0}/>{name}</label>
+            <svg viewBox="0 0 512 255" role="img" aria-label={name}>
+              {values.map((value,index)=><rect x={index*4} y="0" width="4" height="105" shape-rendering="crispEdges" fill="#91faff" opacity={value}/>)}
+              <path d="M0 246H512" stroke="#748d93"/>
+              <polyline points={values.map((value,index)=>[2+index*4,246-116*value].join(",")).join(" ")} stroke="#ffba67" stroke-width="2.4" fill="none"/>
+            </svg>
+          </div>)}
+        </fieldset>
+        <figcaption>{t("Jeden rez uloženým tienidlom. Jas pásov aj výška krivky ukazujú tú istú intenzitu v 128 polohách. Všetky štyri pohľady majú spoločnú mierku.","One slice through the archived screen. Brightness and curve height show the same intensity at 128 positions. All four views share one scale.")}</figcaption>
+      </figure>
+    </div>
+  </section>
+  <section class="reading">
+    <h2>{t("A kam dopadne jediná častica?","Where will one particle land?")}</h2>
+    <p>{t("Keď som uvidel pruhy, napísal som ","When I saw the fringes, I wrote ")}<a href="https://www.facebook.com/share/p/19ykLcK6S7/">{t("„Vesmír JE Matrix!“","“The universe IS the Matrix!”")}</a> {t("Dnes by som k tomu pridal otáznik. Pruhy ukázali, že v automate sa vlny dokážu skladať. Oveľa ťažšie je vysvetliť jeden jediný zásah.","Today I would add a question mark. The bands showed that waves could interfere in the automaton. A single detection is a much harder question.")}</p>
+    <p>{t("Ak by každý krok vesmíru určoval ten predošlý, prečo vieme často predpovedať len pravdepodobnosť? Možno dokážeme pokus pripraviť zakaždým rovnako iba po hranicu našej presnosti. Aj potom treba vysvetliť, prečo sa po mnohých zásahoch body rozložia práve tak, ako predpovedá kvantová fyzika. To je jedna z otvorených otázok DQC.","If every step of the universe follows from the previous one, why can we so often predict only probabilities? Perhaps our ability to repeat an experiment extends only as far as our instruments can resolve. Even then, we need to explain why so many individual hits build up the precise distribution predicted by quantum physics. That question remains open in DQC.")}</p>
+  </section>
+  <section class="night" id="orbit">
+    <div class="spread">
+      <div>
+        <p class="kicker">{t("10. december 2026 · Pečať periastra","10 December 2026 · The Periastron Seal")}</p>
+        <h2>{t("Keď sa telesá vrátia, kam ukážu?","When the bodies return, which way will they point?")}</h2>
+        <p>{t("Pri najväčšom priblížení dvoch telies si predstavte čiaru medzi ich stredmi. Do ďalšieho priblíženia sa môže trochu pootočiť. Tomuto stáčaniu sa dá priradiť presný uhol.","Imagine drawing a line between the centres of two bodies at their closest approach. By the time they come close again, the line may have turned through a small, measurable angle.")}</p>
+        <p>{t("V jednom modeli sme nechali cez steny buniek pôsobiť aj pole posunu, ktoré mení prenos medzi susedmi. V druhom sme ho vypli. Ešte pred otvorením výsledkov sme zapísali predpoveď rozdielu v stáčaní a hranice prijateľnej zhody. Odtiaľ slovo pečať.","In one version a shift field acts across cell walls, changing how neighbouring cells exchange values. In the other we switched it off. Before looking at the results we recorded the predicted difference in turning and the range we would accept. That is the seal in the title.")}</p>
+      </div>
+      <figure>
+        <svg viewBox="-205 -205 410 410" role="img" aria-label={t("Relatívne dráhy z dvoch behov","Relative orbits from two runs")}>
+          <path d="M-200 0H200 M0 -200V200" stroke="#284557"/>
+          {[5,10,15,20].map(r=><circle r={r*9} fill="none" stroke="#284557" stroke-dasharray="2 4"/>)}
+          <polyline points={orbit(paths.V4e)} stroke="#83eafe" stroke-width="1.6" stroke-dasharray="4 3" fill="none"/>
+          <polyline points={orbit(paths.V5)} stroke="#ffba67" stroke-width="1.8" fill="none"/>
+          <circle r="4" fill="#fff"/>
+        </svg>
+        <figcaption>{t("Z uložených polôh pri strednej väzbe. Biela bodka je teleso A. Čiary sledujú polohu C voči A každých 25 jednotiek času. ","From stored positions at the middle coupling. The white dot marks body A. Lines trace C relative to A every 25 time units. ")}<b>{t("Zlatá s posunom","Gold with shift")}</b> · {t("prerušovaná modrá bez neho","dashed blue without")}</figcaption>
+      </figure>
+    </div>
+  </section>
+  <section class="reading">
+    <h2>{t("Čo sme našli v šiestich dráhach","What six orbits told us")}</h2>
+    <p>{t("Pri troch silách väzby sme porovnali po dve dráhy. Zaujímalo nás, ako rýchlo rastie rozdiel v stáčaní, keď väzbu zosilňujeme. Pre jeho lineárnu časť vyšiel po zohľadnení steny dutiny a prenosu na mriežke tento výsledok.","We compared two paths at each of three coupling strengths. How fast would the difference in turning grow as the coupling increased? For its linear term we obtained the following comparison, accounting for the cavity wall and lattice transfer.")}</p>
+    <div class="numbers"><div>{t("Predpoveď","Prediction")}<strong>{t("0,111","0.111")}</strong></div><div>{t("Meranie v modeli","Model measurement")}<strong>{t("0,1142","0.1142")}</strong></div></div>
+    <p>{t("Oba odhady zo samostatných obehov, 0,1071 a 0,1214, sa tiež zmestili do vopred určeného pásma ±15 %. Formálna chyba spoločného výpočtu je ±0,0065. Prečo sa druhý obeh od prvého systematicky líši, ešte nevieme.","The separate estimates from the two revolutions, 0.1071 and 0.1214, also landed within the agreed ±15% band. The combined fit has a formal error of ±0.0065. Why the second revolution systematically differs from the first remains open.")}</p>
+    <details><summary>{t("Čo presne prešlo skúškou?","What exactly passed the test?")}</summary>
+    <p>{t("Na statickej pene v slabom poli sme merali rozdiel V5 − V4e za radiálnu periódu. Pri väzbách 0,5, 1 a 1,5 vyšiel 0,0538, 0,1091 a 0,1556 radiánu. Číslo 0,1142 je koeficient pri g vo vzťahu D = D₁g + D₂g². Absolútne stáčanie ovplyvňuje aj stena dutiny. Člen druhého rádu zatiaľ nevieme vysvetliť.","On a fixed foam in a weak field the V5 − V4e differences per radial period were 0.0538, 0.1091 and 0.1556 radians at couplings 0.5, 1 and 1.5. The number 0.1142 is the coefficient of g in D = D₁g + D₂g². The cavity wall also affects the absolute advance. The quadratic term remains unexplained.")}</p></details>
+    <h2>{t("Kde je teda desiaty token?","So where is the tenth token?")}</h2>
+    <p>{t("Dnešný výpočet vieme pustiť späť a obnoviť každý bit. Ešte v ňom však nemáme jeden zachovaný počet tokenov pre všetky podoby energie. Pri vyžarovaní má časť poľa dokonca nesprávne znamienko energie. Pozorovania vylučujú dnešný model ako opis nášho vesmíru.","We can run the calculation backwards and recover every bit. We still lack a single conserved token count across all forms of energy. Part of the field even carries the wrong energy sign in radiation. Observations rule out the current model as a description of our universe.")}</p>
+    <p>{t("Preto by som rád sledoval jedinú vlnu od chvíle, keď ju teleso vyšle. Koľko energie z neho ubudlo? Koľko jej prešlo každou stenou? A ak sa cestou zrodila nová bunka, kde je v tej chvíli každý posledný diel?","That is why I want to follow a single wave from the moment a body emits it. How much energy did the body lose? How much crossed each wall? And if a new cell formed along the way, where was every last unit of energy at that instant?")}</p>
+    <nav aria-label={t("Preprinty a ďalšie čítanie","Preprints and further reading")}>
+      <a href={seal.url}>{t("Pečať periastra · preprint a dáta","The Periastron Seal · preprint and data")} ↗</a>
+      <a href={early.url}>{t("Skoršie pokusy s kvantovými javmi · v4","Earlier quantum experiments · v4")} ↗</a>
+      {project.features?.map(f=><a href={localizePath(f.href,lang)}>{f[lang].eyebrow} →</a>)}
+    </nav>
+    <details><summary>{t("Technické výsledky staršieho preprintu v4","Technical results from the earlier v4 preprint")}</summary>
+      <p>{t("V skoršom modeli sme sledovali, ako sa rozširuje balík vĺn. Dve rôzne pravidlá na úrovni buniek dali po prepočte na spoločnú mierku rovnakú krivku rozširovania. V ďalšom pokuse sme merali, ako spolu súvisia výsledky dvoch meraní. Veličina CHSH dosiahla 2,79. Pri tomto teste sme modelu poskytli spoločný stav dvojice. Ako by také previazanie vzniklo zo samotných buniek, zostáva otvorené.","In an earlier model we tracked how a wave packet spreads. Two different rules at the cell level produced the same spreading curve when expressed in common units. In a separate test of correlations between two measurements, the CHSH statistic reached 2.79. That test supplied the pair with a joint state. How entanglement could arise from the cells themselves remains open.")}</p>
+    </details>
+  </section>
+</article>
+<style>
+article{font-size:clamp(17px,1.3vw,20px);line-height:1.72;color:#18313d}
+.night{background:radial-gradient(ellipse at 75% 50%,#103548,#061522 69%);color:#daedf1;scroll-margin-top:70px}
+.spread{max-width:1230px;margin:auto;padding:clamp(48px,6vw,100px) 6%;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:6%}
+.hero{padding-top:42px}
+.reading{max-width:730px;margin:auto;padding:clamp(50px,7vw,110px) 24px}
+h1,h2,strong{font-family:var(--font-display);font-weight:500;letter-spacing:-.038em;line-height:1.07;text-wrap:balance}
+h1{font-size:clamp(49px,5.3vw,86px);color:white}
+h2{font-size:clamp(36px,3.6vw,60px)}
+.reading h2:not(:first-child){margin-top:1.6em}
+em,b{color:#ffc078;font-weight:inherit}
+em{display:block;font-style:normal}
+p{margin:1.08em 0}
+.kicker{font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:#157278;margin-bottom:22px}
+.hero .kicker{margin-top:42px}
+.night .kicker,.night a{color:#91e7f7}
+a{text-decoration:underline;text-underline-offset:4px}
+a:hover{opacity:.78}
+.hero a{font-size:15px}
+.jump{display:inline-block;margin:12px 0}
+figcaption{font-size:14px;color:#b6d4dc;line-height:1.6;margin-top:18px}
+figure{min-width:0}
+svg{width:100%}
+fieldset{display:flex;gap:12px;flex-wrap:wrap;font-size:14px;position:relative;min-width:0;padding-bottom:52%}
+legend{margin-bottom:12px;color:#b6d4dc}
+.mode label{cursor:pointer;display:flex;align-items:center;gap:7px}
+input{accent-color:#ffc078}
+.mode svg{position:absolute;bottom:0;left:0;display:none}
+.mode:has(:checked) svg{display:block}
+.numbers{display:flex;gap:10%;border-block:1px solid #baced1;padding:25px 0;font-size:14px}
+strong{display:block;font-size:clamp(38px,5vw,69px);color:#09656d}
+details,nav a{border-top:1px solid #bdcdce;padding:16px 0}
+summary{cursor:pointer;color:#146775;font-weight:600}
+nav{margin-top:46px}
+nav a{display:block;text-decoration:none}
+@media(max-width:800px){.spread{grid-template-columns:1fr;gap:25px;padding-inline:24px}.hero .kicker{margin-top:26px}figure{max-width:520px;width:100%;margin:auto}}
+</style>
