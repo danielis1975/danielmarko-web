@@ -26,10 +26,11 @@ const modes=[
         <a href={localizePath("/",lang)+"#projects"}>← {t("Projekty","Projects")}</a>
         <p class="kicker">DQC · {t("Diskrétny kvantový časopriestor","Discrete Quantum Spacetime")}</p>
         <h1>{t("Softvér","The software")} <em>{t("časopriestoru","of spacetime")}</em></h1>
-        <p class="subt">{t("Bunky, celé čísla a dráha, ktorá sa stočila sama","Cells, whole numbers and an orbit that turned by itself")}</p>
-        <p>{t("Predstavte si, že vesmír počíta iba s celými číslami. Jedna bunka má desať nedeliteľných jednotiek energie a chce ich spravodlivo rozdeliť medzi troch susedov. Každému dá tri.","Imagine a universe that counts only in whole numbers. One cell has ten indivisible units of energy to share equally among three neighbours. Each gets three.")}</p>
-        <p>{t("Jeden token zostane. Kde je práve teraz? A čo spôsobí v ďalšom okamihu?","One token is left over. Where is it right now? And what will it do in the next instant?")}</p>
-        <p class="keyd"><strong>{t("Relativitu som do modelu neprogramoval. Dal som bunkám len hodiny, mierku a pravidlo výmeny so susedmi. Stáčanie dráhy si našli samy.","I did not program relativity into the model. I gave the cells only clocks, a scale and a rule for exchanging with their neighbours. They found the turning of the orbit by themselves.")}</strong> <a href="#orbit">{t("Ako →","How →")}</a></p>
+        <p class="subt">{t("Čo ak Einstein opísal výsledok výpočtu, ktorý vesmír neustále vykonáva?","What if Einstein described the result of a calculation the universe is constantly running?")}</p>
+      <p class="bodycopy">{t("Predstavte si vesmír bez spojitého priestoru a času. Existujú iba diskrétne bunky, celé čísla a jednoduché pravidlá výmeny energie. Dokáže takýto vesmír reprodukovať gravitáciu?","Imagine a universe without continuous space or time. All it has are discrete cells, integers and simple rules for exchanging energy. Can such a universe reproduce gravity?")}</p>
+      <p class="keyd"><strong>{t("V simuláciách sa dráhy telies začali stáčať. Po obnovení štyroch fyzikálnych mechanizmov dosiahol experimentálny model pri nominálnej hmotnosti 97 až 99 % stáčania predpovedaného Einsteinovou teóriou. Výsledný uhol sme mu nezadali.","In our simulations, the orbits began to precess. After we restored four physical mechanisms, the experimental model produced 97 to 99% of the precession predicted by Einstein’s theory at nominal mass. We never specified the final angle.")}</strong></p>
+      <p class="bodycopy"><a href={"#k2"}>{t("Predbežné výsledky K2 · december 2026","Preliminary K2 results · December 2026")} →</a></p>
+      <p class="bodycopy"><i>{t("Čo ak sú rovnice fyziky iba aproximáciou oveľa jednoduchšieho programu reality?","What if the equations of physics only approximate a much simpler program underlying reality?")}</i></p>
         <nav class="hnav">
           <a class="pill gold" href={localizePath("/dqc/seal",lang)}>{t("Pečať periastra","The Periastron Seal")} →</a>
           <a class="pill" href={localizePath("/dqc/axioms",lang)}>{t("Axiómy DQC","DQC axioms")} →</a>
@@ -90,7 +91,7 @@ const modes=[
         <p>{t("Pri najväčšom priblížení dvoch telies si predstavte čiaru medzi ich stredmi. Do ďalšieho priblíženia sa môže trochu pootočiť. Tomuto stáčaniu sa dá priradiť presný uhol.","Imagine drawing a line between the centres of two bodies at their closest approach. By the time they come close again, the line may have turned through a small, measurable angle.")}</p>
         <p>{t("V jednom modeli sme nechali cez steny buniek pôsobiť aj pole posunu, ktoré mení prenos medzi susedmi. V druhom sme ho vypli. Ešte pred otvorením výsledkov sme zapísali predpoveď rozdielu v stáčaní a hranice prijateľnej zhody. Odtiaľ slovo pečať.","In one version a shift field acts across cell walls, changing how neighbouring cells exchange values. In the other we switched it off. Before looking at the results we recorded the predicted difference in turning and the range we would accept. That is the seal in the title.")}</p>
       </div>
-      <p class="keyd"><strong>{t("Relativitu sme do programu nevpísali. Bunky poznajú len jednoduché pravidlo: ako rýchlo im tikajú hodiny, aké sú veľké a čo si vymenia so susedmi. Stáčanie dráhy, ako ho opísal Einstein, z toho vzniklo samo, ako vlastnosť softvéru časopriestoru.","We did not write relativity into the program. The cells know only a simple rule: how fast their clocks tick, how large they are and what they exchange with their neighbours. The turning of the orbit, as Einstein described it, arose from this by itself, as a property of the software of spacetime.")}</strong></p>
+      <p class="keyd"><strong>{t("Výsledný uhol sme nezadali. Stáčanie meriame z vypočítaných dráh a porovnávame ho s predpoveďou.","We did not specify the final angle. We measure precession from the simulated orbits and compare it with the prediction.")}</strong></p>
       <OrbitArt lang={lang}/>
       <p class="artnote">{t("Ilustrácia, nie meranie: priestor je pena buniek a čas beží po tikoch. Planéta skáče z bunky do bunky, rozsvietené bunky a farebná stopa ukazujú plynúci čas, krúžky sú pulzy jej hodín a pri hviezde tikajú pomalšie. Svetlé lúče ukazujú smer najväčšieho priblíženia, ktorý sa po každom obehu pootočí (tu zveličene). ","Illustration, not measurement: space is a foam of cells and time runs in ticks. The planet jumps from cell to cell; the lit cells and the coloured wake show time passing, and the rings are pulses of its clock, ticking more slowly near the star. The light rays show the direction of closest approach, which turns after every revolution (exaggerated here). ")}<a href={localizePath("/dqc/seal",lang)}>{t("Skutočné dáta: šesť zapečatených dráh, uhlomer a séria →","The real data: six sealed orbits, protractor and series →")}</a></p>
       <p class="boxnote">{t("A takto ten istý experiment naozaj beží v počítači: kocka plná buniek, v ktorej sú telesá len hrbolčeky v celých číslach.","And this is how the same experiment really runs in the computer: a cube full of cells in which the bodies are just bumps in whole numbers.")}</p>
@@ -102,12 +103,58 @@ const modes=[
     <p>{t("Pri troch silách väzby sme porovnali po dve dráhy. Zaujímalo nás, ako rýchlo rastie rozdiel v stáčaní, keď väzbu zosilňujeme. Pre jeho lineárnu časť vyšiel po zohľadnení steny dutiny a prenosu na mriežke tento výsledok.","We compared two paths at each of three coupling strengths. How fast would the difference in turning grow as the coupling increased? For its linear term we obtained the following comparison, accounting for the cavity wall and lattice transfer.")}</p>
     <div class="numbers"><div>{t("Predpoveď","Prediction")}<strong>{t("0,111","0.111")}</strong></div><div>{t("Meranie v modeli","Model measurement")}<strong>{t("0,1142","0.1142")}</strong></div></div>
     <p>{t("Oba odhady zo samostatných obehov, 0,1071 a 0,1214, sa tiež zmestili do vopred určeného pásma ±15 %. Formálna chyba spoločného výpočtu je ±0,0065. Prečo sa druhý obeh od prvého systematicky líši, ešte nevieme.","The separate estimates from the two revolutions, 0.1071 and 0.1214, also landed within the agreed ±15% band. The combined fit has a formal error of ±0.0065. Why the second revolution systematically differs from the first remains open.")}</p>
-    <p class="keyl"><strong>{t("Relativitu sme do programu nevpísali. Bunky poznajú len jednoduché pravidlo: ako rýchlo im tikajú hodiny, aké sú veľké a čo si vymenia so susedmi. Stáčanie dráhy, ako ho opísal Einstein, z toho vzniklo samo, ako vlastnosť softvéru časopriestoru.","We did not write relativity into the program. The cells know only a simple rule: how fast their clocks tick, how large they are and what they exchange with their neighbours. The turning of the orbit, as Einstein described it, arose from this by itself, as a property of the software of spacetime.")}</strong></p>
     <details><summary>{t("Čo presne prešlo skúškou?","What exactly passed the test?")}</summary>
     <p>{t("Na statickej pene v slabom poli sme merali rozdiel V5 − V4e za radiálnu periódu. Pri väzbách 0,5, 1 a 1,5 vyšiel 0,0538, 0,1091 a 0,1556 radiánu. Číslo 0,1142 je koeficient pri g vo vzťahu D = D₁g + D₂g². Absolútne stáčanie ovplyvňuje aj stena dutiny. Člen druhého rádu zatiaľ nevieme vysvetliť.","On a fixed foam in a weak field the V5 − V4e differences per radial period were 0.0538, 0.1091 and 0.1556 radians at couplings 0.5, 1 and 1.5. The number 0.1142 is the coefficient of g in D = D₁g + D₂g². The cavity wall also affects the absolute advance. The quadratic term remains unexplained.")}</p></details>
-    <h2>{t("Kde je teda desiaty token?","So where is the tenth token?")}</h2>
-    <p>{t("Dnešný výpočet vieme pustiť späť a obnoviť každý bit. Ešte v ňom však nemáme jeden zachovaný počet tokenov pre všetky podoby energie. Pri vyžarovaní má časť poľa dokonca nesprávne znamienko energie. Pozorovania vylučujú dnešný model ako opis nášho vesmíru.","We can run the calculation backwards and recover every bit. We still lack a single conserved token count across all forms of energy. Part of the field even carries the wrong energy sign in radiation. Observations rule out the current model as a description of our universe.")}</p>
-    <p>{t("Preto by som rád sledoval jedinú vlnu od chvíle, keď ju teleso vyšle. Koľko energie z neho ubudlo? Koľko jej prešlo každou stenou? A ak sa cestou zrodila nová bunka, kde je v tej chvíli každý posledný diel?","That is why I want to follow a single wave from the moment a body emits it. How much energy did the body lose? How much crossed each wall? And if a new cell formed along the way, where was every last unit of energy at that instant?")}</p>
+  </section>
+  <section class="night" id="k2">
+    <div class="reading">
+      <div class="kicker">K2 · <span lang="en">Preliminary research · December 2026</span></div>
+      <h2>{t("Kde zmizla tretina Einsteinovej gravitácie?","Where did a third of Einstein’s gravity go?")}</h2>
+      <p>{t("22. decembra 2026 · Nový experiment · Predbežné výsledky bez nezávislej recenzie","22 December 2026 · New experiment · Preliminary results without independent peer review")}</p>
+      <p>{t("V otvorenom poli sa dráha stáčala správnym smerom, no iba o dve tretiny očakávaného uhla. Pri zjednodušení modelu sa stratili štyri fyzikálne mechanizmy. Obnovili sme ich a výpočet zopakovali.","In an open field the orbit precessed in the right direction, but by only two thirds of the expected angle. Simplifying the model had removed four physical mechanisms. We restored them and repeated the calculation.")}</p>
+      <figure>
+        <figcaption>{t("Stáčanie dráhy pri nominálnej hmotnosti","Orbital precession at nominal mass")}</figcaption>
+        <div class="chart">
+          {[[t("Pôvodný redukovaný model","Original reduced model"),0.5967],[t("Obnovený model DQC","Restored DQC model"),0.8701],[t("Einsteinova predpoveď","Einstein’s prediction"),0.8911]].map(([label,value])=>
+            <div class="row"><div>{label}<b>{sk?String(value).replace(".",","):value}°</b></div><div class="bar" style={{width:Number(value)*100+"%"}}></div></div>
+          )}
+          <div class="axis"><span>0°</span><span>{t("0,5°","0.5°")}</span><span>1°</span></div>
+        </div>
+      </figure>
+      <strong>{t("97,64 %","97.64%")}</strong>
+      <p>{t("Toľko z predpovedaného uhla dosiahol obnovený model. Pri ďalších dvoch veľkostiach telies to bolo 96,95 % a 98,71 %. Uhol sme nenastavovali ani nepoužili dodatočný násobiteľ. Percentá porovnávajú uhly a nevyjadrujú pravdepodobnosť správnosti teórie.","This is the fraction of the predicted angle reproduced by the restored model. Two other body sizes gave 96.95% and 98.71%. We used no extra multiplier and did not tune the angle. These percentages compare angles and say nothing about the probability that the theory is correct.")}</p>
+      <p>{t("Potom sme celý výpočet obrátili späť.","Then we ran the entire calculation backwards.")}</p>
+      <div class="stats">
+        <div><strong>9 049 470</strong>{t("Výpočtových krokov vpred","Forward steps")}</div>
+        <div><strong>0</strong>{t("Zmena celočíselnej energie","Change in integer energy")}</div>
+        <div><strong>0</strong>{t("Chyby po spätnom behu","Errors after reversal")}</div>
+      </div>
+      <p><i>{t("Čo ak príroda vo svojom najhlbšom základe nikdy nezaokrúhľuje?","What if nature never rounds a number at its most fundamental level?")}</i></p>
+      <details><summary>{t("Čo presne tento výsledok znamená?","What exactly does this result mean?")}</summary>
+        <p>{t("Štyri obnovené príspevky odvodené z pôvodného účinku V4e dávajú v bodovom limite spolu K = 2. Dopĺňajú pôvodné K = 4 na relativistickú hodnotu K = 6.","In the point-particle limit, four restored contributions derived from the original V4e action sum to K = 2, bringing the original K = 4 to the relativistic value K = 6.")}</p>
+        <p>{t("Výpočet používa aproximáciu prvého postnewtonovského rádu a monopólovú reprezentáciu rozmerných telies. Porovnanie vychádza z nominálnej hmotnosti. Nezávislá dynamická kalibrácia a úplná lokálna 3D reprodukcia zostávajú otvorené.","The calculation uses a first-order post-Newtonian approximation and represents extended bodies as monopoles. The comparison uses nominal mass. Independent dynamical calibration and full local 3D replication remain open.")}</p>
+      </details>
+    </div>
+  </section>
+  <section class="reading outlook">
+    <h2>{t("Čo ak sa Einstein nemýlil, iba nevidel dostatočne hlboko?","What if Einstein was right, but there was a deeper layer he couldn’t see?")}</h2>
+    <p>{t("Voda sa nám javí ako spojitá. Vieme opísať jej prúdenie, vypočítať pohyb vĺn aj predpovedať vznik vírov. A predsa ju tvoria jednotlivé molekuly.","Water seems continuous. We can describe its flow, calculate how waves travel and predict where vortices form. Yet water consists of individual molecules.")}</p>
+    <p>{t("Čo ak je to podobné s časopriestorom? Čo ak zakrivenie priestoru, plynutie času a gravitácia vznikajú kolektívnym správaním obrovského množstva jednoduchých výpočtových prvkov? DQC skúma práve túto možnosť.","Could spacetime work in a similar way? DQC explores whether the curvature of space, the passage of time and gravity could emerge from the collective behaviour of vast numbers of simple computational elements.")}</p>
+    <h3>{t("Čo už dokážeme","What we can do")}</h3>
+    <ul>
+      <li>{t("Simulovať vybrané kvantové a gravitačné javy pomocou diskrétnych stavov.","Simulate selected quantum and gravitational phenomena using discrete states.")}</li>
+      <li>{t("Reprodukovať stáčanie obežných dráh.","Reproduce orbital precession.")}</li>
+      <li>{t("V experimentálnom motore presne zachovať celočíselnú energiu.","Conserve integer energy exactly in the experimental engine.")}</li>
+      <li>{t("Obrátiť milióny krokov bez straty uloženého stavu.","Reverse millions of steps without losing any stored state.")}</li>
+    </ul>
+    <h3>{t("Čo ešte nevieme","Open questions")}</h3>
+    <ul>
+      <li>{t("Je samotný vesmír diskrétny?","Is the universe itself discrete?")}</li>
+      <li>{t("Vyplývajú všetky relativistické zákony zo základných pravidiel DQC?","Do all the laws of relativity follow from the basic rules of DQC?")}</li>
+      <li>{t("Dokáže model správne reprodukovať gravitačné žiarenie?","Can the model reproduce gravitational radiation correctly?")}</li>
+      <li>{t("Existuje merateľný jav, pri ktorom sa predpoveď DQC odlíši od Einsteinovej?","Is there a measurable phenomenon for which DQC and Einstein’s theory make different predictions?")}</li>
+    </ul>
+    <p class="keyl">{t("V úplnej verzii modelu má pri vyžarovaní časť poľa stále nesprávne znamienko energie. Tento rozpor s pozorovaniami experiment K2 nevyriešil. Práve preto pokračujeme.","In the full model, part of the radiated field still carries energy with the wrong sign. K2 did not resolve this conflict with observations. That is why we continue.")}</p>
     <nav aria-label={t("Preprinty a ďalšie čítanie","Preprints and further reading")}>
       <a href={seal.url}>{t("Pečať periastra · preprint a dáta","The Periastron Seal · preprint and data")} ↗</a>
       <a href={early.url}>{t("Skoršie pokusy s kvantovými javmi · v4","Earlier quantum experiments · v4")} ↗</a>
@@ -119,8 +166,30 @@ const modes=[
       <p>{t("V skoršom modeli sme sledovali, ako sa rozširuje balík vĺn. Dve rôzne pravidlá na úrovni buniek dali po prepočte na spoločnú mierku rovnakú krivku rozširovania. V ďalšom pokuse sme merali, ako spolu súvisia výsledky dvoch meraní. Veličina CHSH dosiahla 2,79. Pri tomto teste sme modelu poskytli spoločný stav dvojice. Ako by také previazanie vzniklo zo samotných buniek, zostáva otvorené.","In an earlier model we tracked how a wave packet spreads. Two different rules at the cell level produced the same spreading curve when expressed in common units. In a separate test of correlations between two measurements, the CHSH statistic reached 2.79. That test supplied the pair with a joint state. How entanglement could arise from the cells themselves remains open.")}</p>
     </details>
   </section>
+  <section class="night"><h2 class="reading closing">{t("Čo ak vesmír nerieši rovnice?","What if the universe doesn’t solve equations?")}<em>{t("Čo ak ich riešime iba my, aby sme pochopili jeho program?","What if we’re the ones solving them to understand its program?")}</em></h2></section>
 </article>
 <style>
+#k2 strong{color:#ffc078}
+#k2 summary{color:#91e7f7}
+#k2 figure{margin:2em auto;font-variant-numeric:tabular-nums}
+.chart{border-left:1px solid #91e7f7;font-size:16px;margin-top:1em}
+.row>div:first-child,.axis{display:flex;justify-content:space-between;gap:12px;padding-left:9px}
+.bar{margin:5px 0 16px;height:13px;background:#76b3be;transform-origin:left}
+.row:nth-child(2) .bar{background:#ffc078}
+.row:nth-child(3) .bar{background:#91e7f7}
+.axis{border-top:1px solid #76b3be;font-size:14px}
+@keyframes advance{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@media(prefers-reduced-motion:no-preference){
+ @supports(animation-timeline:view()){.bar{animation:advance linear both;animation-timeline:view();animation-range:entry 0% cover 25%}}
+}
+.stats{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:16px;font-size:15px;line-height:1.4;border-block:1px solid #487085;padding:24px 0}
+.stats strong{font-size:clamp(28px,4vw,44px);margin-bottom:8px;white-space:nowrap}
+@media(max-width:600px){.stats{grid-template-columns:1fr;text-align:center}}
+.outlook h3{font-size:1.35em;margin-top:1em;color:#09656d}
+.outlook ul{list-style:disc;padding-left:1.2em}
+.closing{text-align:center;max-width:980px;color:white}
+.closing em{margin-top:.45em}
+
 article{font-size:clamp(17px,1.3vw,20px);line-height:1.72;color:#18313d}
 .night{background:radial-gradient(ellipse at 75% 50%,#103548,#061522 69%);color:#daedf1;scroll-margin-top:70px}
 .spread{max-width:1230px;margin:auto;padding:clamp(48px,6vw,100px) 6%;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:6%}

@@ -19,7 +19,7 @@ const counts = (["ok", "part", "hyp", "open"] as St[]).map((s) => [s, AX.filter(
     <p class="lead">{t(
       "Štrnásť základných myšlienok DQC na jednom mieste. Pri každej je schéma, intuícia, z ktorej vyrástla, a poctivý stav: čo je v modeli zavedené a overené, čo len čiastočne, čo je zatiaľ hypotéza a čo otvorená otázka.",
       "Fourteen basic ideas of DQC in one place. Each comes with a diagram, the intuition it grew from, and an honest status: what is implemented and tested in the model, what only partly, what is still a hypothesis and what an open question.")}</p>
-<p class="keyd"><strong>{t("Relativitu sme do programu nevpísali. Bunky poznajú len jednoduché pravidlo: ako rýchlo im tikajú hodiny, aké sú veľké a čo si vymenia so susedmi. Stáčanie dráhy, ako ho opísal Einstein, z toho vzniklo samo, ako vlastnosť softvéru časopriestoru.","We did not write relativity into the program. The cells know only a simple rule: how fast their clocks tick, how large they are and what they exchange with their neighbours. The turning of the orbit, as Einstein described it, arose from this by itself, as a property of the software of spacetime.")}</strong></p>
+<p class="keyd"><strong>{t("Výsledný uhol sme nezadali. Stáčanie meriame z vypočítaných dráh a porovnávame ho s predpoveďou.","We did not specify the final angle. We measure precession from the simulated orbits and compare it with the prediction.")}</strong></p>
     <div class="legend">
       {counts.map(([s, c]) => <span class={`badge ${s}`}>{ST[s]} · {c}</span>)}
     </div>
