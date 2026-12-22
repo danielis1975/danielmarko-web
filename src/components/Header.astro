@@ -17,13 +17,13 @@ const home = localizePath("/", lang);
   class="sticky top-0 z-50 backdrop-blur-md bg-paper/80 border-b border-black/5"
 >
   <nav
-    class="max-w-5xl mx-auto px-5 h-16 flex items-center justify-between gap-4"
+    class="max-w-5xl mx-auto px-5 py-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 sm:h-16 sm:flex-nowrap sm:py-0"
   >
     <a href={home} class="font-extrabold tracking-tight text-lg">
       Daniel<span style="color:var(--color-accent)">Marko</span>
     </a>
 
-    <div class="flex items-center gap-5 text-sm font-medium">
+    <div class="flex flex-wrap items-center gap-x-3 gap-y-1 sm:gap-5 text-sm font-medium">
       <a href={localizePath("/dqc", lang)} class="font-semibold hover:text-accent transition-colors">DQC</a>
       <a href={`${home}#projects`} class="hover:text-accent transition-colors"
         >{tr("nav.projects")}</a
