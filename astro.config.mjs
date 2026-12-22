@@ -7,6 +7,7 @@ import tailwindcss from "@tailwindcss/vite";
 // https://astro.build/config
 export default defineConfig({
   site: "https://danielmarko.com",
+  redirects: { "/hai": "/lom/", "/sk/hai": "/sk/lom/" },
   trailingSlash: "ignore",
   i18n: {
     defaultLocale: "en",

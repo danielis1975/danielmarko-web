@@ -9,10 +9,6 @@ import miraImg from "../assets/projects/mira.webp";
 import mira2 from "../assets/projects/mira-2.webp";
 import mira3 from "../assets/projects/mira-3.webp";
 import haiImg from "../assets/projects/hai.webp";
-import haiAtlas from "../assets/projects/hai-atlas.webp";
-import haiSaturation from "../assets/projects/hai-saturation.webp";
-import haiGeometry from "../assets/projects/hai-geometry.webp";
-import haiRsa from "../assets/projects/hai-rsa.webp";
 import dqcImg from "../assets/projects/dqc-orbit.png";
 import dqc2 from "../assets/projects/dqc-2.webp";
 import dqc3 from "../assets/projects/dqc-3.webp";
@@ -220,71 +216,84 @@ export const projects: Project[] = [
     },
   },
   {
-    slug: "hai",
+    slug: "lom",
     gradient: ["#f06a86", "#d63d5c"],
     accent: "#d63d5c",
     image: haiImg,
-    imageAlt: "HAI — Human Artificial Intelligence",
-    gallery: [haiAtlas, haiSaturation, haiGeometry, haiRsa],
+    imageAlt: "LOM · Brain Instruction Set",
     glyph: "◍",
-    links: [
-      { label: "Zenodo (DOI)", url: "https://doi.org/10.5281/zenodo.20691513" },
-      {
-        label: "GitHub",
-        url: "https://github.com/danielis1975/Human-Artificial-Intelligence",
-      },
-    ],
+    links: [{ label: "Brain Instruction Set · Zenodo", url: "https://doi.org/10.5281/zenodo.20691513" }],
     sk: {
-      name: "HAI",
-      status: "Publikovaný výskum",
-      tagline: "Existuje konečná, zdieľaná „inštrukčná sada“ ľudského poznania?",
-      lead: "Publikovaný nezávislý výskum: „The Brain Instruction Set — na modeli nezávislá báza sémantických primitív v LLM, od správania k mechanizmu.“",
-      body: [
-        "HAI (Human Artificial Intelligence) skúma hypotézu Brain Instruction Set (BIS) — myšlienku, že ľudské poznanie sa dá reprezentovať vo vektorovom priestore so zdieľaným, sémanticky ukotveným jadrom a individuálnou väzbovou vrstvou nad ním. Myšlienka pochádza z roku 2000 a dnes je testovateľná voči reálnym jazykovým modelom.",
-        "Rekurzívnym rozkladom grafu 13 534 konceptov a 44 682 vážených hrán štúdia obnovila konečnú, zdieľanú bázu 152 overených sémantických „terminálov“ v 9 modalitách — pričom objavovanie nových terminálov saturovalo pod 2 %, čo podporuje tézu o konečnosti. Jadro 16 terminálov nezávisle potvrdil model od OpenAI aj od Anthropicu (81 % zhoda modalít).",
-        "Dve validačné brány replikovali tri modely z dvoch labov: reprezentačná podobnosť medzi zdrojmi bola vysoká (RSA = 0,929), perspektíva zdroja bola dekódovateľná z obsahu na 98,4 %, a geometria podobnosti terminálov reprodukovala známu psychofyziku bez zmyslového dohľadu (čuch ≈ 1D, chuť ≈ 2D, sluch ≈ 3D, zrak/hmat ≈ 5D). Štúdia výslovne meria štruktúru reprezentácií, nie qualia.",
-        "Nad rámec správania (v1.2) posúva BIS k mechanistickej báze: sondovanie open-weight modelov (Gemma-2-2B, Qwen2.5-1.5B, Phi-3.5-mini) ukazuje, že terminály sú lineárne čitateľné (AUC 0,86–0,93) a kauzálne ovplyvniteľné, vysvetlená variancia vrcholí v strede siete (R² = 0,59, vrstva 14) a jadro sa zhoduje s nezávislými sparse-autoencoder črtami (Gemma Scope).",
+      "name": "LOM · Large Organic Model",
+      "status": "Výskumný prototyp",
+      "tagline": "Pamätá si Lomír, kto čo urobil, aj keď otázku preformulujeme?",
+      "lead": "Lomír číta slovenský text a spája účastníkov, predmety a čas do pamäti deja. Skúmame, kedy sa dokáže k správnemu deju vrátiť a čím môže doložiť svoju odpoveď.",
+      "body": [
+        "Veta o záhradníkovi vyzerá jednoducho. Na otázku „Kedy záhradník polieval ruže?“ Lomír odpovedal „Včera“. Keď sme sa spýtali „Kedy polieval záhradník ruže?“, pôvodný rozbor priradil ruže ako prívlastok k záhradníkovi. Zmena poradia slov stačila na to, aby čítač stratil spojenie so správnym dejom.",
+        "Dve vyriešené učiteľské dvojice poskytli ďalší spôsob, ako priradiť slová otázky k účastníkom uloženého deja. Odpoveď môže vzniknúť, keď jeden zdroj dokladá požadované roly aj vyslovené tvary. V skúške s vinárom sme jediný takýto zdroj odvolali. Lomír potom prestal vracať pôvodnú odpoveď.",
+        "Vo vývojovej skúške z 21. decembra 2026 sa počet správnych odpovedí v cielenej sade zvýšil z 5 na 9 z 10. Uspel aj v oboch nových prípadoch vybraných pre rovnakú chybu rozboru. Pri širšom prvom výbere uspel v jednom z dvoch prípadov.",
+        "Na uložených stavoch pôvodného kurzu automatické hodnotenie uznalo 21 odpovedí zo 48. Po kontrole slovenského tvaru „múku“ to bolo 22 zo 48. Otvorenou otázkou je, ako má čítač pri tom istom deji rozlíšiť čas („v noci“) a miesto („v lese“).",
+        "LOM nadväzuje na projekt HAI. Staršia štúdia Brain Instruction Set skúmala, ktoré významové prvky zdieľajú jazykové modely. Odkaz na Zenodo vedie k tejto štúdii."
       ],
-      highlights: [
-        "152 overených sémantických „terminálov“ naprieč 9 modalitami",
-        "Rozklad grafu 13 534 konceptov / 44 682 hrán, objavovanie saturuje pod 2 %",
-        "Cross-model jadro 16 terminálov potvrdené modelmi OpenAI aj Anthropic",
-        "Reprezentačná podobnosť RSA = 0,929; perspektíva dekódovateľná na 98,4 %",
-        "Reprodukuje psychofyziku (čuch 1D, chuť 2D, sluch 3D, zrak/hmat 5D) bez zmyslov",
-        "Mechanistické: terminály lineárne čitateľné (AUC 0,86–0,93) a kauzálne ovplyvniteľné naprieč 3 architektúrami; zhoda so SAE črtami",
+      "highlights": [
+        "Plná sledovateľnosť pôvodu významov. Pri odpovedi sa dá sledovať cesta od použitých významových väzieb až k zdroju, ktorý ich doložil.",
+        "Moduly pre učivo aj epizodické zážitky. K spoločnej sieti sa dajú pripájať vedomosti z učebnice aj spomienky na jednotlivé udalosti.",
+        "Kontext bez pevného okna. Priebežné učenie ukladá nové skúsenosti do trvalej pamäti, ku ktorej sa Lomír môže vrátiť aj po odložení pôvodného textu.",
+        "Cieľom je 100× rýchlejšia inferencia a nižšie náklady na odpoveď. V čiastkovom meraní skrátil index prvú aktiváciu skupiny slovies z 56,8 s na 0,4 s. Celkový čas a cenu jednej odpovede treba zmerať samostatne.",
+        "Slovosled sa skúša aj zámenou predmetu alebo účastníka deja.",
+        "V pôvodnej sade časových otázok sa prísne skóre zvýšilo z 5 na 7 zo 14. Po započítaní doložených čiastočných odpovedí stúplo z 10 na 12 zo 14.",
+        "Meranie z 21. decembra použilo obnovenú pamäť kurzu. Učivo sa znova nečítalo."
       ],
-      stats: [
-        { value: "152", label: "sémantických terminálov" },
-        { value: "9", label: "modalít" },
-        { value: "0,929", label: "RSA medzi zdrojmi" },
-        { value: "DOI", label: "publikované (Zenodo)" },
-      ],
+      "stats": [
+        {
+          "value": "9/10",
+          "label": "cielené skúšky slovosledu"
+        },
+        {
+          "value": "7/14",
+          "label": "časové otázky pri prísnom hodnotení"
+        },
+        {
+          "value": "21/48",
+          "label": "celý kurz automaticky"
+        }
+      ]
     },
     en: {
-      name: "HAI",
-      status: "Published research",
-      tagline: "Is there a finite, shared “instruction set” of human cognition?",
-      lead: "Published independent research: “The Brain Instruction Set — a model-invariant basis of semantic primitives in LLMs, from behaviour to mechanism.”",
-      body: [
-        "HAI (Human Artificial Intelligence) investigates the Brain Instruction Set (BIS) hypothesis — that human cognition can be represented in a vector space with a shared, semantically grounded core plus an individual binding layer. The idea dates back to 2000 and is now testable against real language models.",
-        "By recursively decomposing a graph of 13,534 concepts and 44,682 weighted edges, the study recovered a finite, shared basis of 152 verified semantic “terminals” across 9 modalities — with the discovery of new terminals saturating below 2%, supporting the finiteness claim. A cross-model core of 16 terminals was independently confirmed by both an OpenAI and an Anthropic model (81% modality concordance).",
-        "Two validity gates replicated across three models from two labs: inter-source representational similarity was high (RSA = 0.929), source perspective was decodable from content alone at 98.4%, and the terminal-similarity geometry reproduced known psychophysics without sensory supervision (smell ≈ 1D, taste ≈ 2D, hearing ≈ 3D, vision/touch ≈ 5D). The study explicitly measures the structure of representations, not phenomenal qualia.",
-        "Beyond behaviour (v1.2), BIS moves toward a mechanistic basis: probing open-weight models (Gemma-2-2B, Qwen2.5-1.5B, Phi-3.5-mini) shows the terminals are linearly readable (AUC 0.86–0.93) and causally steerable, variance explained peaks mid-network (R² = 0.59 at layer 14), and the core aligns with independent sparse-autoencoder features (Gemma Scope).",
+      "name": "LOM · Large Organic Model",
+      "status": "Research prototype",
+      "tagline": "Can Lomír remember who did what when the question is rephrased?",
+      "lead": "Lomír reads Slovak text and links participants, objects and times in its memory of an event. We test when it can retrieve that event and trace its answer to a source.",
+      "body": [
+        "Asked when the gardener watered the roses, Lomír answered “Yesterday”. Moving the Slovak verb ahead of the subject changed the parser’s reading. It treated the roses as a modifier of the gardener, and the reader lost the link to the watering event.",
+        "Two worked teaching examples gave the reader another way to match words in a question to roles in a stored event. A single source must support the requested roles and the forms used in the answer. In a test about a winemaker, withdrawing the only supporting source made the original answer disappear.",
+        "In the development test on 21 December 2026, correct answers on the targeted set rose from 5 to 9 out of 10. The reader succeeded on both fresh cases selected for the same parsing error. On a broader initial selection it succeeded on one of two cases.",
+        "Automatic scoring on the saved course states accepted 21 answers out of 48. Review of the Slovak word form “múku” (flour) brought the total to 22. An open question is how the reader can distinguish time (“at night”) from place (“in the forest”) for the same event.",
+        "LOM builds on HAI. The earlier Brain Instruction Set study examined which semantic elements language models share. The Zenodo link leads to that study."
       ],
-      highlights: [
-        "152 verified semantic “terminals” across 9 modalities",
-        "Decomposed a graph of 13,534 concepts / 44,682 edges; discovery saturates below 2%",
-        "Cross-model core of 16 terminals confirmed by both OpenAI and Anthropic models",
-        "Inter-source similarity RSA = 0.929; perspective decodable at 98.4%",
-        "Reproduces psychophysics (smell 1D, taste 2D, hearing 3D, vision/touch 5D) with no senses",
-        "Mechanistic: terminals linearly readable (AUC 0.86–0.93) & causally steerable across 3 architectures; aligns with SAE features",
+      "highlights": [
+        "Full traceability of meaning. A reader can follow the semantic links behind an answer back to the source that supports them.",
+        "Plug-in learning materials and episodic experiences. A textbook lesson and a memory of a particular event can both connect to the same network.",
+        "Context without a fixed window. Continuous learning adds experiences to persistent memory so Lomír can revisit them after the original text has been put away.",
+        "The performance goal is 100× faster inference and a lower cost per answer. In one component test, an index cut the initial activation of a verb family from 56.8 s to 0.4 s. End-to-end latency and cost per answer still require separate measurement.",
+        "Word-order tests include changing the object or participant in an event.",
+        "On the original time questions, strict scoring rose from 5 to 7 out of 14. Including supported partial answers raised the score from 10 to 12 out of 14.",
+        "The 21 December test restored the saved memory of the course without rereading the material."
       ],
-      stats: [
-        { value: "152", label: "semantic terminals" },
-        { value: "9", label: "modalities" },
-        { value: "0.929", label: "inter-source RSA" },
-        { value: "DOI", label: "published (Zenodo)" },
-      ],
+      "stats": [
+        {
+          "value": "9/10",
+          "label": "targeted word-order cases"
+        },
+        {
+          "value": "7/14",
+          "label": "time questions under strict scoring"
+        },
+        {
+          "value": "21/48",
+          "label": "full course, automatic score"
+        }
+      ]
     },
   },
   {
