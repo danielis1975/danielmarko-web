@@ -1,0 +1,25 @@
+---
+import Layout from "../layouts/Layout.astro";
+import { lomGuide } from "../data/lomGuide";
+import { localizePath, type Lang } from "../i18n";
+const {lang} = Astro.props as {lang: Lang};
+const sk = lang === "sk";
+const i = sk ? 0 : 1;
+const back = localizePath("/lom/",lang)+"#kurikula";
+---
+<Layout title={sk ? "Ako sa učí Large Organic Model | Daniel Marko" : "How Large Organic Model learns | Daniel Marko"} lang={lang} basePath="/lom/presentation/">
+  <div class="deck">
+    <h1>LOM · Large Organic Model</h1>
+    {lomGuide.map(([title,copy],n) => <section id={"slide-"+(n+1)} tabindex="-1">
+      <small>{n+1} / {lomGuide.length}</small><h2>{title[i]}</h2><p>{copy[i]}</p>
+      <nav>{n>0 && <a href={"#slide-"+n}>← {sk?"Späť":"Back"}</a>}
+      {lomGuide.length > n + 1 ? <a href={"#slide-"+(n+2)}>{sk?"Ďalej":"Next"} →</a> : <a href={back}>{sk?"Prezrieť kurikulá":"Explore the curricula"} →</a>}</nav>
+    </section>)}
+  </div>
+</Layout>
+<style>
+.deck{max-width:56rem;margin:auto;padding:2rem 1rem}
+h1,small{font-weight:650}section{scroll-margin-top:8rem;margin:1.5rem 0;padding:clamp(1.5rem,5vw,4rem);background:#281624;color:#fff4f3;border-radius:1.5rem;min-height:55vh;display:flex;flex-direction:column;justify-content:center}
+h2{font:500 clamp(2rem,4vw,3.8rem)/1.07 var(--font-display);margin:1rem 0}
+p{font-size:clamp(1rem,2vw,1.35rem);line-height:1.65}nav{display:flex;flex-wrap:wrap;gap:2rem;margin-top:2rem}a,small{color:#ffb5bd}a{text-decoration:underline}
+</style>

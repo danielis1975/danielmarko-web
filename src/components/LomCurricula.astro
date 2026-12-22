@@ -1,0 +1,25 @@
+---
+import { curricula, lomGuide } from "../data/lomGuide";
+import { localizePath, type Lang } from "../i18n";
+const { lang } = Astro.props as {lang: Lang};
+const sk = lang === "sk";
+const i = sk ? 0 : 1;
+---
+<section id="kurikula" class="border-y border-line bg-card">
+  <div class="mx-auto max-w-5xl px-5 py-14">
+    <h2 class="font-display text-4xl">{sk ? "Ako sa Lomír učí" : "How Lomír learns"}</h2>
+    <div class="my-7 grid gap-6 md:grid-cols-2">
+      {lomGuide.slice(2,4).map(([title,copy]) => <div><h3 class="font-semibold">{title[i]}</h3><p class="mt-2 leading-relaxed">{copy[i]}</p></div>)}
+    </div>
+    <a class="btn btn-grad" href={localizePath("/lom/presentation/",lang)}>{sk ? "Otvoriť prezentáciu LOM" : "Open the LOM presentation"} →</a>
+    <h2 class="mt-14 font-display text-3xl">{sk ? "Parametre jadra cand45" : "The cand45 core in numbers"}</h2>
+    <p class="my-4">{sk ? "Referenčný register SQLite · 2. december 2026" : "Reference SQLite database · 2 December 2026"}</p>
+    <dl class="grid gap-3 sm:grid-cols-3">
+      {[[sk?"Významové uzly":"Semantic nodes",sk?"138 250":"138,250"],[sk?"Väzby v jadre":"Links in the core",sk?"742 204":"742,204"],[sk?"Veľkosť registra":"Database size","98 MB"]].map(([label,value]) => <div class="rounded-xl border border-line p-4"><dt>{label}</dt><dd class="font-display text-3xl">{value}</dd></div>)}
+    </dl>
+    <p class="mt-4">{sk ? "Odpojiteľný modul dejín má 10 379 uzlov, financie 8 447 a odborné piloty 1 688. Po pripojení všetkých troch modulov sa obsah 11 kontrolovaných tabuliek zhodoval s pôvodným registrom cand44." : "The detachable history module has 10,379 nodes, finance has 8,447 and the specialist pilots have 1,688. After all three were reattached, the contents of all 11 checked tables matched the original cand44 register."}</p>
+    <h2 class="mt-14 font-display text-3xl">{sk ? "Pripravené kurikulá a učebné piloty" : "Prepared curricula and teaching pilots"}</h2>
+    <p class="my-4">{sk ? "Rozbaľte tému a pozrite si ukážku učiva. Počty otázok vyjadrujú rozsah pripravených materiálov." : "Open a topic to see sample material. Question counts describe the size of the prepared sets."}</p>
+    {curricula.map(([title,copy]) => <details class="border-t border-line py-3"><summary class="cursor-pointer font-semibold">{title[i]}</summary><p class="mt-2 max-w-3xl">{copy[i]}</p></details>)}
+  </div>
+</section>
