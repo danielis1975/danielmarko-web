@@ -22,7 +22,23 @@ export const lomGuide = [
   [
     ["Čo zmení poradie slov?", "What happens when the words move?"],
     ["Otázky „Kedy záhradník polieval ruže?“ a „Kedy polieval záhradník ruže?“ sa týkajú jedného deja. Dva učiteľské príklady pomohli čítaču priradiť slová otázky k uloženým rolám. V cielenej skúške stúpol výsledok z 5 na 9 z 10. Celý kurz dosiahol 21 zo 48 automaticky a 22 po kontrole.", "Two Slovak questions asked when the gardener watered the roses, with the verb in a different position. Two worked examples helped the reader match the words to stored roles. Its targeted score rose from 5 to 9 out of 10. The full course scored 21 of 48 automatically and 22 after review."]
-  ]
+  ],
+  [
+    ["Čo je na termináloch jedinečné?", "What makes a terminal distinct?"],
+    ["Slovo „smäd“ môžeme prečítať aj vtedy, keď sme sa práve napili. Terminál smädu v LOM zastupuje samotný základný organický prežitok. K nemu sa cez väzby pripájajú ďalšie vnemy, situácie aj možné reakcie. Z nich sa skladá význam zložitejších pojmov.", "We can read the word “thirst” just after drinking a glass of water. In LOM, the thirst terminal represents the elementary bodily experience itself. Connections link it to other sensations, situations and possible responses. Together these elements give more complex concepts their meaning."]
+  ],
+  [
+    ["2 896 terminálov v ôsmich skupinách", "2,896 terminals in eight groups"],
+    ["Jadro cand45 obsahuje 1 285 citových, 389 vnútrotelesných, 356 zrakových, 240 pohybových, 221 sluchových, 220 hmatových, 130 chuťových a 55 čuchových terminálov. Medzi konkrétne príklady patria strach, hlad, bolesť, chlad a sucho v ústach.", "The cand45 core contains 1,285 affective, 389 internal bodily, 356 visual, 240 motor, 221 auditory, 220 tactile, 130 taste and 55 smell terminals. Examples include fear, hunger, pain, cold and a dry mouth."]
+  ],
+  [
+    ["Ako sa rozsvietia uzly", "How nodes light up"],
+    ["Na schéme sú terminály zlaté a zložitejšie pojmy ružové. Čiary ukazujú vybrané väzby z registra. Od pojmu smäd sa aktivácia môže šíriť k pocitu smädu a ďalej k horúčave či únave. Dosah závisí od váh väzieb, útlmu a predchádzajúceho stavu siete. Pulzovanie ilustruje možné poradie aktivácie.", "Gold marks terminals and pink marks more complex concepts. Lines show selected connections in the register. Activation can travel from the concept of thirst to felt thirst and on to heat or fatigue. Link weights, decay and the network’s prior state determine its reach. The pulsing illustrates one possible sequence."]
+  ],
+  [
+    ["Od prežitku k reflexu", "From sensation to reflex"],
+    ["V návrhu LOM sa prežitky spájajú s konkrétnymi telesnými reflexmi. Bolesť pri dotyku horúceho predmetu môže vyvolať stiahnutie ruky, pri pití sa zapája prehĺtanie. Model počíta aj so spätnou väzbou podobnou hormonálnej regulácii. Hrozba zvyšuje vzrušenie, naplnenie potreby prináša upokojenie. Tento vnútorný stav má spätne ovplyvniť, ktoré podnety dostanú prednosť.", "LOM’s design links experiences to specific bodily reflexes. Pain on touching a hot object can trigger hand withdrawal, and drinking involves swallowing. The design also proposes feedback inspired by hormonal regulation. Threat raises arousal, while meeting a need brings calm. That internal state would in turn influence which signals receive priority."]
+  ],
 ] as const;
 
 export const curricula = [

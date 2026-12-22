@@ -1,5 +1,6 @@
 ---
 import LomCurricula from "./LomCurricula.astro";
+import LomNetwork from "./LomNetwork.astro";
 import { Image } from "astro:assets";
 import { content, projects, type Project } from "../data/projects";
 import { t, localizePath, type Lang } from "../i18n";
@@ -77,15 +78,17 @@ const features = (project.features ?? []).map((f) => ({
 
       <div class="reveal" style="animation-delay:120ms">
         <div
-          class="mx-auto max-w-[300px] overflow-hidden rounded-[1.75rem] border border-line bg-card shadow-2xl shadow-black/10"
+          class:list={["mx-auto overflow-hidden rounded-[1.75rem] border border-line bg-card shadow-2xl shadow-black/10", project.slug === "lom" ? "max-w-[480px]" : "max-w-[300px]"]}
         >
-          <Image
+          {project.slug === "lom" ? <LomNetwork lang={lang} /> : (
+<Image
             src={project.image}
             alt={project.imageAlt}
             widths={[300, 600]}
             sizes="(max-width: 1024px) 80vw, 300px"
             class="h-auto w-full object-cover"
           />
+    )}
         </div>
       </div>
     </div>

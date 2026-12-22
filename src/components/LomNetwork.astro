@@ -1,0 +1,43 @@
+---
+import type { Lang } from "../i18n";
+const { lang } = Astro.props as { lang: Lang };
+const sk = lang === "sk";
+// Selected cand45 nodes. The stages illustrate distance from the starting node.
+const nodes = [
+  [129129, 210, 63, sk ? "Pojem smäd" : "Thirst concept", 0],
+  [13027, 62, 136, sk ? "Piť" : "Drink", 1],
+  [1796, 210, 136, sk ? "Pocit smädu" : "Felt thirst", 1],
+  [1795, 358, 136, sk ? "Sucho v ústach" : "Dry mouth", 1],
+  [2209, 62, 221, sk ? "Horúčava" : "Heat", 2],
+  [129127, 210, 221, sk ? "Potreba tekutiny" : "Need for fluids", 2],
+  [2294, 358, 221, sk ? "Únava" : "Fatigue", 2],
+] as const;
+const edges = [[0,1],[0,2],[0,3],[2,3],[2,4],[2,5],[2,6],[0,5]];
+---
+<svg viewBox="0 0 420 268" role="img" aria-label={sk ? "Väzby pojmu smäd v jadre LOM" : "Connections of the thirst concept in LOM"}>
+  <rect width="420" height="268" fill="#211626"/>
+  {edges.map(([a,b]) => {
+    const start = nodes[a], end = nodes[b];
+    const d = a === 0 && b === 5 ? "M210 63 Q68 138 210 221" :
+      `M${start[1]} ${start[2]} L${end[1]} ${end[2]}`;
+    return <path d={d} stroke="#ac7188" fill="none" stroke-width="1.7"/>;
+  })}
+  {nodes.map(([id,x,y,label,stage]) => (
+    <g transform={`translate(${x} ${y})`} style={`--delay:${stage * .65}s`}>
+      <title>{label} · {id}</title>
+      <circle r="19" fill="#211626" stroke="#674153"/>
+      <circle class="wave" r="17" fill="#fe849b"/>
+      <circle r="8" fill={id < 3000 ? "#ffc482" : "#ff789c"}/>
+      <text y="34" text-anchor="middle">{label}</text>
+    </g>
+  ))}
+</svg>
+<style>
+  svg {display:block;width:100%;height:auto}
+  text {font:600 14px var(--font-sans);fill:white;stroke:#211626;stroke-width:5px;paint-order:stroke}
+  .wave {opacity:.18}
+  @media (prefers-reduced-motion:no-preference) {
+    .wave {animation:light 5s ease-in-out var(--delay) infinite}
+    @keyframes light {0%,45%,100%{opacity:.12} 16%{opacity:.88}}
+  }
+</style>

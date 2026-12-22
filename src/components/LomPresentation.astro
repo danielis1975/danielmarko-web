@@ -1,4 +1,5 @@
 ---
+import LomNetwork from "./LomNetwork.astro";
 import Layout from "../layouts/Layout.astro";
 import { lomGuide } from "../data/lomGuide";
 import { localizePath, type Lang } from "../i18n";
@@ -11,7 +12,9 @@ const back = localizePath("/lom/",lang)+"#kurikula";
   <div class="deck">
     <h1>LOM · Large Organic Model</h1>
     {lomGuide.map(([title,copy],n) => <section id={"slide-"+(n+1)} tabindex="-1">
-      <small>{n+1} / {lomGuide.length}</small><h2>{title[i]}</h2><p>{copy[i]}</p>
+      <small>{n+1} / {lomGuide.length}</small><h2>{title[i]}</h2>
+      {n === 8 && <div class="mx-auto w-full max-w-[420px]"><LomNetwork lang={lang} /></div>}
+      <p>{copy[i]}</p>
       <nav>{n>0 && <a href={"#slide-"+n}>← {sk?"Späť":"Back"}</a>}
       {lomGuide.length > n + 1 ? <a href={"#slide-"+(n+2)}>{sk?"Ďalej":"Next"} →</a> : <a href={back}>{sk?"Prezrieť kurikulá":"Explore the curricula"} →</a>}</nav>
     </section>)}

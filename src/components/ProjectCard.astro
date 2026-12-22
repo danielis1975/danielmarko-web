@@ -1,4 +1,5 @@
 ---
+import LomNetwork from "./LomNetwork.astro";
 import { Image } from "astro:assets";
 import { t, localizePath, type Lang } from "../i18n";
 import type { Project } from "../data/projects";
@@ -24,13 +25,15 @@ const [g1, g2] = project.gradient;
 >
   <!-- Image -->
   <div class="relative aspect-[16/10] overflow-hidden">
-    <Image
+    {project.slug === "lom" ? <LomNetwork lang={lang} /> : (
+<Image
       src={project.image}
       alt={project.imageAlt}
       widths={[300, 600]}
       sizes="(max-width: 640px) 100vw, 33vw"
       class="absolute inset-0 h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
     />
+    )}
     <!-- accent bar -->
     <div
       class="absolute inset-x-0 top-0 z-10 h-1.5"
